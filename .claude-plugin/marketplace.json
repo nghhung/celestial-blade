@@ -1,0 +1,5 @@
+{
+  "name": "xianxia-sword-moon",
+  "owner": { "name": "nghhung" },
+  "plugins": [{ "name": "xianxia-sword-moon", "source": "./" }]
+}
