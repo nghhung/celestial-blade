@@ -22,10 +22,10 @@ export const { theme, problems } = makeColors({
   },
 })
 
-// Panel #101c26 at 85% (d9), hairline gold #c59b6d at 25% (40).
+// Panel #101c26 at 50% (80) so the backdrop shows through, hairline gold #c59b6d at 25% (40).
 const BUBBLE: ThemeMessageRule = {
   color: '#dce6ec',
-  backgroundColor: '#101c26d9',
+  backgroundColor: '#101c2680',
   borderColor: '#c59b6d40',
   borderWidth: 1,
   radius: 10,
@@ -35,7 +35,7 @@ const BUBBLE: ThemeMessageRule = {
 export const lookFor = (sceneName: string): ThemeSetArgs => ({
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: sceneName, glass: { tint: '#101c26', opacity: 0.5, blur: 0 } },
+  backdrop: { scene: sceneName, glass: { tint: '#101c26', opacity: 0.3, blur: 0 } },
   style: { UserMessage: BUBBLE, AssistantMessage: BUBBLE },
 })
 
