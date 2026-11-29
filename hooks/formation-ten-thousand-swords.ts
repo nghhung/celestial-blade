@@ -6,7 +6,7 @@ import { FIRE, frame, GOLD, JADE, VIOLET, hovering } from './scene-parts.js'
 import type { FormationParts } from './scene-parts.js'
 import type { SwordColor } from './scene-parts.js'
 
-// Ten Thousand Swords Return to Origin: twenty-four swords of four colours fall into the array on spirals, whirl
+// Vạn Kiếm Quy Tông (Ten Thousand Swords Return to Origin): twenty-four swords of four colours fall into the array on spirals, whirl
 // together at its heart, then fly apart. All share one path; each starts at its own angle and
 // time, so the vortex is always fed from every side at once.
 const SWORD_COUNT = 24

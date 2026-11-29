@@ -8,7 +8,7 @@ import { spiritShip } from './sky-spirit-ship.js'
 import { firePhoenix } from './sky-phoenix.js'
 
 // Far-background atmosphere: layered drifting ink clouds, distant tribulation lightning, a
-// cultivator on a sword, the Spirit Ship, the Golden Dragon and the Fire Phoenix. The grand pieces fly
+// cultivator on a sword, Tiên Cung Linh Chu (the Spirit Ship), Kim Long (the Golden Dragon) and Hỏa Phượng Hoàng (the Fire Phoenix). The grand pieces fly
 // over the upper and right sky; the storms and the cultivator keep to the left.
 
 const CLOUD_TRAVEL_FROM = -900

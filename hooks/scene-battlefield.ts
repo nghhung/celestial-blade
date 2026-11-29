@@ -4,7 +4,7 @@ import { branchedBolt, stormFlashCss } from './lightning.js'
 import { svgShell } from './scene-shell.js'
 import type { SkyLayer } from './sky-layer.js'
 
-// Battlefield, drawn as ink and silhouette: a deep night sky (#0d0a12 down to #1a0d16), one large
+// Chiến Trường (Battlefield), drawn as ink and silhouette: a deep night sky (#0d0a12 down to #1a0d16), one large
 // dim blood moon behind thin cloud, a near-black ridge of mountains with a graveyard of planted
 // swords along the foot, two massed fleets of war ships (a jade-and-gold host on the left, a red-and-purple one on the
 // right) with V-formations of sword riders gathering at either side, and a single quiet accent, a thin bolt in far high cloud every ten seconds.

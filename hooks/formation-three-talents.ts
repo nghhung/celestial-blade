@@ -5,7 +5,7 @@ import type { Point } from './motion.js'
 import { frame, hovering, JADE } from './scene-parts.js'
 import type { FormationParts } from './scene-parts.js'
 
-// Three Talents Sword Array: three jade swords chase each other round one tilted ellipse, a third of a lap
+// Tam Tài Kiếm Trận (Three Talents Sword Array): three jade swords chase each other round one tilted ellipse, a third of a lap
 // apart. They grow and brighten on the near side and shrink and dim on the far side, which reads as
 // depth, and each tip follows the flight line.
 const SWORD_COUNT = 3

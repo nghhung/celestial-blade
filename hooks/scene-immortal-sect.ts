@@ -6,7 +6,7 @@ import { peaksCss, peaksDefs, peaksMarkup } from './immortal-sect-peaks.js'
 import { crestPath, wavePath } from './wave-path.js'
 import type { WaveShape } from './wave-path.js'
 
-// The Grand Immortal Sect: a zoomed-out night sky of deep jade (#07141f) over a rolling sea of cloud
+// Đại Tông Môn Tiên Cảnh (The Grand Immortal Sect): a zoomed-out night sky of deep jade (#07141f) over a rolling sea of cloud
 // filling the bottom 30%. Floating peaks with halls, bridges, a spring and qi pillars stand in the
 // sky; the cloud sea and a blurred mist band hide their roots and leave no hard horizon.
 const SKY_TOP = '#07141f'

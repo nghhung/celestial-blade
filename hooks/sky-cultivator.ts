@@ -1,6 +1,6 @@
 import type { SkyLayer } from './sky-layer.js'
 
-// Sword cultivator riding a flying sword: a sword cultivator in silhouette, leaning into the wind on a slim jade sword.
+// Kiếm tu ngự kiếm (Sword cultivator riding a flying sword): a sword cultivator in silhouette, leaning into the wind on a slim jade sword.
 // Long hair, wide sleeves and sash stream back and ripple; a curling ribbon of sword qi follows.
 // Drawn pointing right with the feet at the origin, then tilted along the flight line.
 const ROBE = '#22384f'

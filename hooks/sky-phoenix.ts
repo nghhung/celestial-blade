@@ -2,7 +2,7 @@ import { keyframes, posesAlong, spread } from './motion.js'
 import type { Point } from './motion.js'
 import type { SkyLayer } from './sky-layer.js'
 
-// Fire Phoenix, far away: a small fire phoenix (about 90px with its tail) crossing the upper
+// Hỏa Phượng Hoàng (Fire Phoenix), far away: a small fire phoenix (about 90px with its tail) crossing the upper
 // sky on a rising diagonal, wings beating, three thin tail feathers streaming back like ribbons of
 // fire. Drawn pointing right in local units, so strokes are bold before the scale-down.
 const PHOENIX_SCALE = 0.18

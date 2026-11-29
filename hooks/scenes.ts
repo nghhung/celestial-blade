@@ -11,36 +11,36 @@ import { immortalSect } from './scene-immortal-sect.js'
 import type { SkyLayer } from './sky-layer.js'
 
 /** The sword formations `/formation` switches between, in rotation order. They fly in every scene. */
-export const FORMATIONS = ['three-talents', 'purple-thunder', 'vermilion-lotus', 'ten-thousand-swords'] as const
+export const FORMATIONS = ['thanh-phong', 'tu-tieu', 'hoa-linh', 'van-kiem'] as const
 export type Formation = (typeof FORMATIONS)[number]
 
 /** The scenes `/scene` switches between, in rotation order. */
-export const SCENE_NAMES = ['night-sea', 'immortal-sect', 'battlefield'] as const
+export const SCENE_NAMES = ['bien-dem', 'tong-mon', 'chien-truong'] as const
 export type SceneName = (typeof SCENE_NAMES)[number]
 
 /** The backdrop name for a scene with a formation: one pre-built backdrop per pair. */
 export const sceneNameOf = (scene: SceneName, formation: Formation): string => `xianxia-${scene}-${formation}`
 
 const PARTS: Record<Formation, (center: ArrayCenter) => FormationParts> = {
-  'three-talents': threeTalentsParts,
-  'purple-thunder': purpleThunderParts,
-  'vermilion-lotus': vermilionLotusParts,
-  'ten-thousand-swords': tenThousandSwordsParts,
+  'thanh-phong': threeTalentsParts,
+  'tu-tieu': purpleThunderParts,
+  'hoa-linh': vermilionLotusParts,
+  'van-kiem': tenThousandSwordsParts,
 }
 
 // The night sea builds its own formation (centred under the moon); the other scenes take it as a layer
 // centred in a patch of open sky.
 const NIGHT_SEA_BUILDERS: Record<Formation, () => string> = {
-  'three-talents': threeTalents,
-  'purple-thunder': purpleThunder,
-  'vermilion-lotus': vermilionLotus,
-  'ten-thousand-swords': tenThousandSwords,
+  'thanh-phong': threeTalents,
+  'tu-tieu': purpleThunder,
+  'hoa-linh': vermilionLotus,
+  'van-kiem': tenThousandSwords,
 }
 
 const OPEN_SKY_CENTERS = {
-  'immortal-sect': { x: 470, y: 250, r: 95 },
-  'battlefield': { x: 800, y: 235, r: 95 },
-} as const satisfies Record<Exclude<SceneName, 'night-sea'>, ArrayCenter>
+  'tong-mon': { x: 470, y: 250, r: 95 },
+  'chien-truong': { x: 800, y: 235, r: 95 },
+} as const satisfies Record<Exclude<SceneName, 'bien-dem'>, ArrayCenter>
 
 const FORMATION_OPACITY = 0.8
 
@@ -56,8 +56,8 @@ const formationLayer = (formation: Formation, center: ArrayCenter): SkyLayer => 
 }
 
 const buildScene = (scene: SceneName, formation: Formation): string => {
-  if (scene === 'immortal-sect') return immortalSect(formationLayer(formation, OPEN_SKY_CENTERS['immortal-sect']))
-  if (scene === 'battlefield') return battlefield(formationLayer(formation, OPEN_SKY_CENTERS['battlefield']))
+  if (scene === 'tong-mon') return immortalSect(formationLayer(formation, OPEN_SKY_CENTERS['tong-mon']))
+  if (scene === 'chien-truong') return battlefield(formationLayer(formation, OPEN_SKY_CENTERS['chien-truong']))
 
   return NIGHT_SEA_BUILDERS[formation]()
 }

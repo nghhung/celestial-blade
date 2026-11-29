@@ -5,7 +5,7 @@ import type { Point } from './motion.js'
 import { frame, hovering, VIOLET } from './scene-parts.js'
 import type { FormationParts } from './scene-parts.js'
 
-// Nine Palaces Thunder Array: six violet swords stand in a ring and turn round the array together, tips
+// Cửu Cung Lôi Trận (Nine Palaces Thunder Array): six violet swords stand in a ring and turn round the array together, tips
 // leading. Every few seconds one bolt runs along the hexagon and the six-pointed star between the
 // tips. The bolts live in the turning ring, so they stay joined to the tips.
 const SWORD_COUNT = 6

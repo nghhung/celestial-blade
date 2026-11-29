@@ -6,10 +6,10 @@ import type { SceneName, Formation } from './scenes.js'
 import { verbFor } from './spinner-verbs.js'
 
 const OFF_COMMAND = 'xianxia-off'
-const FORMATION_COMMAND = 'formation'
-const SCENE_COMMAND = 'scene'
-const DEFAULT_SCENE: SceneName = 'night-sea'
-const DEFAULT_FORMATION: Formation = 'three-talents'
+const FORMATION_COMMAND = 'kiem-tran'
+const SCENE_COMMAND = 'canh'
+const DEFAULT_SCENE: SceneName = 'bien-dem'
+const DEFAULT_FORMATION: Formation = 'thanh-phong'
 
 // The module's own variables: a reload brings back the default scene and formation and turns the look on.
 let currentScene: SceneName = DEFAULT_SCENE
@@ -43,17 +43,17 @@ export const register: Register = on => {
     }
     await $.command.register({
       name: OFF_COMMAND,
-      description: 'Turn the xianxia look off (add "on" to bring it back)',
+      description: 'Tắt giao diện tiên hiệp (Turn the xianxia look off); thêm "on" để bật lại (add "on" to bring it back)',
     })
     await $.command.register({
       name: FORMATION_COMMAND,
-      description: 'Change sword formation (flies in every scene): three-talents, purple-thunder, vermilion-lotus or ten-thousand-swords (no name rotates)',
-      argumentHint: '[three-talents|purple-thunder|vermilion-lotus|ten-thousand-swords]',
+      description: 'Đổi kiếm trận (Change sword formation, flies in every scene): thanh-phong, tu-tieu, hoa-linh hoặc van-kiem; bỏ trống thì xoay vòng (no name rotates)',
+      argumentHint: '[thanh-phong|tu-tieu|hoa-linh|van-kiem]',
     })
     await $.command.register({
       name: SCENE_COMMAND,
-      description: 'Change the scene: night-sea, immortal-sect or battlefield (no name rotates)',
-      argumentHint: '[night-sea|immortal-sect|battlefield]',
+      description: 'Đổi cảnh (Change the scene): bien-dem, tong-mon hoặc chien-truong; bỏ trống thì xoay vòng (no name rotates)',
+      argumentHint: '[bien-dem|tong-mon|chien-truong]',
     })
     if (!isOff) {
       await applyLook($, currentScene, currentFormation)
@@ -75,12 +75,12 @@ export const register: Register = on => {
       isOff = false
       await applyLook($, currentScene, currentFormation)
 
-      return { text: 'Xianxia look is back on.' }
+      return { text: 'Giao diện tiên hiệp đã bật lại (Xianxia look is back on).' }
     }
     isOff = true
     await $.theme.clear()
 
-    return { text: 'Xianxia look is off. Run /xianxia-off on to bring it back.' }
+    return { text: 'Đã tắt giao diện tiên hiệp (Xianxia look is off). Gõ /xianxia-off on để bật lại (to bring it back).' }
   })
 
   on('command.run', { command: FORMATION_COMMAND }, async ($, e) => {
@@ -88,13 +88,13 @@ export const register: Register = on => {
     const chosen = wanted === '' ? nextOf(FORMATIONS, currentFormation, DEFAULT_FORMATION) : FORMATIONS.find(name => name === wanted)
 
     if (chosen === undefined) {
-      return { text: `Unknown formation "${wanted}". Use one of: ${FORMATIONS.join(', ')}.` }
+      return { text: `Không có kiếm trận "${wanted}" (Unknown formation). Chọn một trong (Use one of): ${FORMATIONS.join(', ')}.` }
     }
     currentFormation = chosen
     isOff = false
     await applyLook($, currentScene, currentFormation)
 
-    return { text: `Sword formation: ${currentFormation}.` }
+    return { text: `Kiếm trận (Sword formation): ${currentFormation}.` }
   })
 
   on('command.run', { command: SCENE_COMMAND }, async ($, e) => {
@@ -102,13 +102,13 @@ export const register: Register = on => {
     const chosen = wanted === '' ? nextOf(SCENE_NAMES, currentScene, DEFAULT_SCENE) : SCENE_NAMES.find(name => name === wanted)
 
     if (chosen === undefined) {
-      return { text: `Unknown scene "${wanted}". Use one of: ${SCENE_NAMES.join(', ')}.` }
+      return { text: `Không có cảnh "${wanted}" (Unknown scene). Chọn một trong (Use one of): ${SCENE_NAMES.join(', ')}.` }
     }
     currentScene = chosen
     isOff = false
     await applyLook($, currentScene, currentFormation)
 
-    return { text: `Scene: ${currentScene}.` }
+    return { text: `Cảnh (Scene): ${currentScene}.` }
   })
 
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
@@ -119,7 +119,7 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={svg} alt="A xianxia night scene with flying swords, peaks and ships" isInteractive />
+    return <Svg source={svg} alt="Cảnh đêm tiên hiệp với phi kiếm, núi và thuyền (A xianxia night scene with flying swords, peaks and ships)" isInteractive />
   })
 
   // Waiting words in the cultivation register. The desktop names its tool steps in `word`, so keep those.
