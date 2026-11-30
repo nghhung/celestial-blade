@@ -75,7 +75,8 @@ export const firePhoenix = (): SkyLayer => {
     <stop offset="0.6" stop-color="#fb923c" stop-opacity="0.8"/>
     <stop offset="1" stop-color="#fde047" stop-opacity="0.55"/>
   </linearGradient>`,
-    markup: `<g class="phoenix"><g transform="scale(${PHOENIX_SCALE})" style="filter: drop-shadow(0 0 26px #fb923c)">
+    markup: `<g class="phoenix"><g transform="scale(${PHOENIX_SCALE})">
+    <circle cx="-60" cy="-10" r="190" fill="url(#lantern)" opacity="0.45"/>
     ${TAIL}${embers()}
     <g transform="translate(-4 8) scale(1 -0.8)"><g class="flap">${WING}</g></g>
     ${BODY}

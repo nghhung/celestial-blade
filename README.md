@@ -52,6 +52,16 @@ Khi Claude đang nghĩ, vòng quay hiện một trong các câu (while Claude th
 Đang ngưng tụ kiếm khí (Condensing Sword Qi), Đang khai mở linh thức (Awakening the Spirit Sense),
 Đang luyện hóa đan dược (Refining the Elixir), Đang diễn hóa kiếm trận (Unfolding the Sword Array).
 
+## Kiếm theo chuột và kiếm trận khi bấm (Cursor sword and click formations)
+
+Trên app desktop, một thanh kiếm đi theo con trỏ, mũi kiếm quay theo hướng di chuyển, và đổi kiểu theo kiếm trận bạn chọn: ngọc, tím, lửa hoặc vàng (on the desktop app a sword follows the pointer, its tip turning the way it moves, and takes the design of the chosen formation: jade, violet, fire or gold).
+Mặc định không có kiếm trận. Bấm chuột ở đâu (kể cả trên khung chat), các thanh kiếm tách ra khỏi kiếm theo chuột, bay vào kiếm trận quanh điểm bấm với vòng tròn và lục giác neon, giữ vài giây rồi mờ dần (by default no formation shows; click anywhere, even over the chat, and swords split off the cursor sword and fly into the formation around that point, with a neon ring and hexagon, hold a few seconds, then fade).
+Hiệu ứng này chạy bằng shader trên GPU, nên chỉ có trên desktop; mobile và chế độ giảm chuyển động giữ cảnh tĩnh (it runs as a GPU shader, so desktop only; mobile and Reduce Motion keep the plain scene).
+
+## Hiệu ứng sặc sỡ (Vivid effects)
+
+Mọi cảnh đều có thêm (every scene adds): cực quang ba dải màu (three aurora ribbons), mảng sắc tím, ngọc, hồng thở chậm (slow-breathing violet, teal and rose washes), sao nhiều màu lấp lánh (twinkling coloured stars), sao băng (meteors) và linh khí bay lên (rising spirit-qi motes). Khung chat của bạn viền tím, của Claude viền ngọc (your bubble glows violet, Claude's glows jade).
+
 ## Ghi chú (Notes)
 
 - Tất cả là tranh vector vẽ từ code; nền được dựng từ `hooks/` khi nạp, không có file ảnh (everything is vector art drawn from code, no image files).

@@ -132,8 +132,9 @@ export const goldenDragon = (): SkyLayer => {
     <stop offset="0" stop-color="#fde047"/>
     <stop offset="1" stop-color="#eab308"/>
   </linearGradient>`,
-    markup: `<g class="dragon"><g transform="scale(${DRAGON_SCALE})" style="filter: drop-shadow(0 0 14px #eab308)">
-    <path d="${body.fill}" fill="none" stroke="#facc15" stroke-width="12" stroke-linejoin="round" opacity="0.2"/>
+    markup: `<g class="dragon"><g transform="scale(${DRAGON_SCALE})">
+    <path d="${body.fill}" fill="none" stroke="#f59e0b" stroke-width="34" stroke-linejoin="round" opacity="0.14"/>
+    <path d="${body.fill}" fill="none" stroke="#fde047" stroke-width="14" stroke-linejoin="round" opacity="0.45"/>
     ${legs}
     ${mane()}
     <path d="${body.fill}" fill="url(#dragon-gold)" stroke="#fffbeb" stroke-width="1" stroke-linejoin="round"/>

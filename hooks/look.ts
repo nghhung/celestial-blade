@@ -5,7 +5,7 @@ import { makeColors } from './make-colors.js'
 // Night-blue grays, jade accent, gold elixir warning.
 export const { theme, problems } = makeColors({
   label: 'Xianxia sword and moon',
-  roles: { accent: '#38bdf8', danger: '#e5646a', success: '#5fbf8a', warning: '#eab308', pro: '#a78bfa' },
+  roles: { accent: '#22d3ee', danger: '#fb7185', success: '#34d399', warning: '#fbbf24', pro: '#c084fc' },
   only: 'dark',
   dark: {
     gray: {
@@ -22,21 +22,23 @@ export const { theme, problems } = makeColors({
   },
 })
 
-// Panel #101c26 at 70% (b3): clear enough to see the backdrop, solid enough that the engine keeps the frame. Hairline gold #c59b6d at 25% (40).
+// Panel #101c26 at 70% (b3): clear enough to see the backdrop, solid enough that the engine keeps the frame.
+// The reader's bubble glows violet and Claude's glows jade, each with a soft coloured shadow.
 const BUBBLE: ThemeMessageRule = {
   color: '#dce6ec',
   backgroundColor: '#101c26b3',
-  borderColor: '#c59b6d40',
   borderWidth: 1,
   radius: 10,
 }
+const USER_BUBBLE: ThemeMessageRule = { ...BUBBLE, borderColor: '#c084fcaa', shadow: { x: 0, y: 0, blur: 14, color: '#a855f755' } }
+const ASSISTANT_BUBBLE: ThemeMessageRule = { ...BUBBLE, borderColor: '#2dd4bfaa', shadow: { x: 0, y: 0, blur: 14, color: '#14b8a655' } }
 
 /** The whole look for one backdrop scene (see sceneNameOf). */
 export const lookFor = (sceneName: string): ThemeSetArgs => ({
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: sceneName, glass: { tint: '#101c26', opacity: 0.35, blur: 0 } },
-  style: { UserMessage: BUBBLE, AssistantMessage: BUBBLE },
+  backdrop: { scene: sceneName, glass: { tint: '#101c26', opacity: 0.3, blur: 0 } },
+  style: { UserMessage: USER_BUBBLE, AssistantMessage: ASSISTANT_BUBBLE },
 })
 
 /** Plain look for a build that refuses `style`, so the scene and colors still apply. */

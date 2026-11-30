@@ -44,7 +44,7 @@ const place = (ship: Ship, scale: number): string =>
 
 const shipMarkup = (ship: Ship, index: number): string => {
   const scale = ship.length / SHIP_UNITS
-  const glow = ship.detail === 'fore' ? ` style="filter: drop-shadow(0 0 9px ${PALETTES[ship.side].a})"` : ''
+  const glow = ''
   const ring =
     ship.detail === 'fore'
       ? `<g transform="${place(ship, scale)}"><ellipse class="ring" cx="0" cy="108" rx="200" ry="24" fill="none" stroke="${PALETTES[ship.side].b}" stroke-width="5" stroke-dasharray="14 12" opacity="0.8"/><ellipse cx="0" cy="108" rx="130" ry="15" fill="none" stroke="${PALETTES[ship.side].c}" stroke-width="4" opacity="0.8"/></g>`

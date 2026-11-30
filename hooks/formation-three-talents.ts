@@ -10,14 +10,14 @@ import type { FormationParts } from './scene-parts.js'
 // depth, and each tip follows the flight line.
 const SWORD_COUNT = 3
 const SAMPLES = 48
-const RADIUS_X = 125
-const RADIUS_Y = 52
-// A blade is about 160 local units, so this makes each about 35px long before the depth scaling.
-const SWORD_SCALE = 0.22
+const RADIUS_X = 140
+const RADIUS_Y = 58
+// A blade is about 160 local units, so this makes each about 64px long before the depth scaling.
+const SWORD_SCALE = 0.4
 const TILT_DEGREES = -18
-const LAP_SECONDS = 24
-const NEAR_SCALE_GAIN = 0.45
-const FAR_SCALE = 0.8
+const LAP_SECONDS = 18
+const NEAR_SCALE_GAIN = 0.5
+const FAR_SCALE = 0.75
 const FAR_OPACITY = 0.55
 
 const orbitPoint = (turn: number): Point => {
@@ -37,7 +37,9 @@ export const threeTalentsParts = (center: ArrayCenter = ARRAY): FormationParts =
     scale: FAR_SCALE + NEAR_SCALE_GAIN * nearness(step),
     opacity: FAR_OPACITY + (1 - FAR_OPACITY) * nearness(step),
   }))
-  const body = `<g transform="translate(${center.x} ${center.y})">${Array.from(
+  // The flight track: a thin dashed jade loop the swords ride, so the path reads even between swords.
+  const track = `M${points.map(point => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join('L')}Z`
+  const body = `<g transform="translate(${center.x} ${center.y})"><path class="tp-track" d="${track}" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.5"/>${Array.from(
     { length: SWORD_COUNT },
     (_, index) => `<g class="tp-${index}">${hovering(JADE, index, SWORD_SCALE)}</g>`,
   ).join('')}</g>`
@@ -46,8 +48,13 @@ export const threeTalentsParts = (center: ArrayCenter = ARRAY): FormationParts =
     (_, index) => `.tp-${index} { animation: tp-orbit ${LAP_SECONDS}s linear infinite; animation-delay: -${(index * LAP_SECONDS) / SWORD_COUNT}s; }`,
   ).join('\n  ')}\n  ${keyframes('tp-orbit', spread(poses))}`
 
-  return { body, css: `\n  ${css}` }
+  const trackCss = `.tp-track { animation: tp-march 6s linear infinite; }\n  @keyframes tp-march { to { stroke-dashoffset: -48; } }`
+
+  return { body, css: `\n  ${css}\n  ${trackCss}` }
 }
+
+/** The night-sea scene with no formation and no array ring, for a client that draws them on the GPU. */
+export const threeTalentsAbsent = (): string => frame({ body: '', css: '' }, false)
 
 /** The whole night-sea scene around this formation. */
 export const threeTalents = (): string => frame(threeTalentsParts())

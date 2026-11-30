@@ -34,7 +34,7 @@ export const TRAIL_GRADIENTS = [JADE, GOLD, VIOLET, FIRE]
 /** One sword (its art from sword-designs) pointing along +x, with a fading trail behind it. The caller places and animates it. */
 export const sword = (color: SwordColor, cls: string): string => `
   <g class="${cls}">
-    <rect x="-170" y="-1.4" width="170" height="2.8" fill="url(#trail-${color.id})"/>${SWORD_DESIGNS[color.id] ?? ''}
+    <ellipse cx="80" cy="0" rx="110" ry="13" fill="${color.glow}" opacity="0.2"/><rect x="-170" y="-1.4" width="170" height="2.8" fill="url(#trail-${color.id})"/>${SWORD_DESIGNS[color.id] ?? ''}
   </g>`
 
 /** A sword that bobs gently in its own frame, three phases rotated by index. */
@@ -85,7 +85,7 @@ export const HAZE_DEF = `
   </radialGradient>`
 
 /** Wraps a formation (its markup and its CSS) in the shared sky. `haze` adds a coloured glow behind the moon. */
-export const frame = (formation: FormationParts): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+export const frame = (formation: FormationParts, hasRing = true): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <defs>
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#050b11"/>
@@ -105,5 +105,5 @@ export const frame = (formation: FormationParts): string => `<svg xmlns="http://
 ${HAZE_DEF}${SEA.defs}${ATMOSPHERE.defs}${TRAIL_GRADIENTS}
 </defs>
 <style>${BASE_CSS}${SEA.css}${ATMOSPHERE.css}${formation.css}
-</style>${sky(formation.haze ?? '')}${arrayRing()}<g opacity="0.8">${formation.body}</g>
+</style>${sky(formation.haze ?? '')}${hasRing ? arrayRing() : ''}<g>${formation.body}</g>
 </svg>`

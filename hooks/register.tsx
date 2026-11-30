@@ -1,7 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { lookFor, lookWithoutStyle, problems } from './look.js'
-import { SCENE_NAMES, FORMATIONS, BACKDROPS, sceneNameOf } from './scenes.js'
+import { SCENE_NAMES, FORMATIONS, BACKDROPS, BACKDROPS_WITHOUT_FORMATION, sceneNameOf } from './scenes.js'
 import type { SceneName, Formation } from './scenes.js'
 import { verbFor } from './spinner-verbs.js'
 
@@ -117,9 +117,20 @@ export const register: Register = on => {
     if (svg === undefined || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
       return next(e)
     }
-    const { Svg } = $.ui.resolve(e)
+    const { Svg, Shader } = $.ui.resolve(e)
+    const alt = 'Cảnh đêm tiên hiệp với phi kiếm, núi và thuyền (A xianxia night scene with flying swords, peaks and ships)'
 
-    return <Svg source={svg} alt="Cảnh đêm tiên hiệp với phi kiếm, núi và thuyền (A xianxia night scene with flying swords, peaks and ships)" isInteractive />
+    // Mobile has no pointer to chase, so it keeps the plain scene. Desktop lays the cursor swords over it.
+    if (e.surface === 'mobile') {
+      return <Svg source={svg} alt={alt} isInteractive />
+    }
+
+    // The shader draws the Thanh Phong formation itself so it can fly to a click, so it gets the scene without it.
+    return (
+      <Shader module="./cursor-swords.ts" values={{ kind: Math.max(0, FORMATIONS.findIndex(name => String(e.props.scene).endsWith(name))) }}>
+        <Svg source={BACKDROPS_WITHOUT_FORMATION[String(e.props.scene)] ?? svg} alt={alt} />
+      </Shader>
+    )
   })
 
   // Waiting words in the cultivation register. The desktop names its tool steps in `word`, so keep those.

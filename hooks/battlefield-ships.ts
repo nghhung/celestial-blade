@@ -12,8 +12,8 @@ export type Detail = 'fore' | 'mid' | 'far'
 export type Palette = { hull: string; a: string; b: string; c: string }
 
 export const PALETTES: Record<Side, Palette> = {
-  left: { hull: '#0b1f2a', a: '#06b6d4', b: '#38bdf8', c: '#facc15' },
-  right: { hull: '#1f0b14', a: '#ef4444', b: '#a855f7', c: '#f97316' },
+  left: { hull: '#0b1f2a', a: '#22e5ff', b: '#4cc9ff', c: '#ffe14d' },
+  right: { hull: '#1f0b14', a: '#ff3355', b: '#e050ff', c: '#ff8a1f' },
 }
 
 /** Angular hull, pointing right: a faceted keel and a sharp raised prow. */

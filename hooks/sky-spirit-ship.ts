@@ -91,7 +91,7 @@ export const SPIRIT_SHIP_STATIC_CSS = `
 export const spiritShip = (): SkyLayer => ({
   defs: SPIRIT_SHIP_DEFS,
   markup: `
-  <g transform="translate(0 ${FLIGHT_Y})"><g class="spirit-ship"><g class="ship-bob"><g transform="scale(${SHIP_SCALE})">${SHIP_ART}</g></g></g></g>`,
+  <g transform="translate(0 ${FLIGHT_Y})"><g class="spirit-ship"><g class="ship-bob"><g transform="scale(${SHIP_SCALE})"><ellipse cx="-20" cy="-40" rx="360" ry="190" fill="url(#lantern)" opacity="0.32"/>${SHIP_ART}</g></g></g></g>`,
   css: `
   .spirit-ship { animation: spirit-ship-cross ${CROSS_SECONDS}s linear infinite; animation-delay: ${CROSS_DELAY}s; }
   @keyframes spirit-ship-cross { 0% { transform: translateX(300px); opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { transform: translateX(1900px); opacity: 0; } }
