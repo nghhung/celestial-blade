@@ -4,7 +4,7 @@
 // finished picture.
 
 import { arrayRing } from './array-ring.js'
-import { atmosphere } from './atmosphere.js'
+import { atmosphere, seaFlashCss, seaFlashDefs, seaFlashMarkup } from './atmosphere.js'
 import { nightSea } from './night-sea.js'
 import { SWORD_DESIGNS } from './sword-designs.js'
 
@@ -65,9 +65,8 @@ const sky = (haze: string): string => `
   <rect width="1600" height="900" fill="url(#sky)"/>${haze}
   <g>
     <circle cx="${MOON.x}" cy="${MOON.y}" r="600" fill="url(#halo)"/>
-    <circle cx="${MOON.x}" cy="${MOON.y}" r="${MOON.r}" fill="#efe6c6" opacity="0.85"/>
+    <circle cx="${MOON.x}" cy="${MOON.y}" r="${MOON.r}" fill="#f4ecd0"/>
     <circle cx="${MOON.x}" cy="${MOON.y}" r="${MOON.r}" fill="none" stroke="#fff6d8" stroke-width="3" opacity="0.85"/>
-    <circle cx="${MOON.x - 40}" cy="${MOON.y - 28}" r="128" fill="#f7f1da" opacity="0.3"/>
   </g>
   <g transform="translate(1000 170)">${cloud('drift-b', 0.9)}</g>
   <g transform="translate(700 330)">${cloud('drift-a', 0.75)}</g>
@@ -102,8 +101,8 @@ export const frame = (formation: FormationParts, hasRing = true): string => `<sv
     <stop offset="0.6" stop-color="#b9c8d3" stop-opacity="0.7"/>
     <stop offset="1" stop-color="#b9c8d3" stop-opacity="0"/>
   </radialGradient>
-${HAZE_DEF}${SEA.defs}${ATMOSPHERE.defs}${TRAIL_GRADIENTS}
+${HAZE_DEF}${SEA.defs}${ATMOSPHERE.defs}${seaFlashDefs}${TRAIL_GRADIENTS}
 </defs>
-<style>${BASE_CSS}${SEA.css}${ATMOSPHERE.css}${formation.css}
-</style>${sky(formation.haze ?? '')}${hasRing ? arrayRing() : ''}<g>${formation.body}</g>
+<style>${BASE_CSS}${SEA.css}${ATMOSPHERE.css}${seaFlashCss}${formation.css}
+</style>${sky(formation.haze ?? '')}${seaFlashMarkup()}${hasRing ? arrayRing() : ''}<g>${formation.body}</g>
 </svg>`

@@ -1,6 +1,6 @@
 {
-  "name": "xianxia-sword-moon",
+  "name": "celestial-blade",
   "version": "0.1.0",
-  "description": "Giao diện đêm tiên hiệp cho Claude Desktop (A xianxia night theme for Claude Desktop): ba cảnh động, kiếm trận và chữ chờ kiểu tu tiên (three animated scenes, flying-sword formations and cultivation-style waiting words)",
+  "description": "A xianxia night theme for Claude Desktop and the terminal: three animated scenes, flying-sword formations that answer your clicks, cultivation-style waiting words and a matching terminal look",
   "license": "MIT"
 }

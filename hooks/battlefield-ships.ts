@@ -4,8 +4,8 @@ import { BOW_FIGUREHEAD, roofPath, STERN_PLUME } from './sky-spirit-ship.js'
 // placed many times with <use>, so a fleet of twenty ships costs a few kilobytes. Three levels of
 // detail: a full flagship with tiered roofs, a gilded figurehead and an energy sail; a plainer
 // middle-distance ship; and a tiny far one that is just a hull, a roof and a lantern.
-// Left host Tiên Minh (the Immortal Alliance): jade #06b6d4, sky blue #38bdf8, gold #facc15.
-// Right host Ma Tông (the Demon Sect): red #ef4444, lightning purple #a855f7, fire orange #f97316.
+// Left host, the Immortal Alliance: jade #06b6d4, sky blue #38bdf8, gold #facc15.
+// Right host, the Demon Sect: red #ef4444, lightning purple #a855f7, fire orange #f97316.
 export type Side = 'left' | 'right'
 export type Detail = 'fore' | 'mid' | 'far'
 

@@ -3,14 +3,16 @@ import type { SkyLayer } from './sky-layer.js'
 import { CULTIVATOR_DEFS } from './sky-cultivator.js'
 import { lifeCss, lifeDefs, lifeMarkup } from './immortal-sect-life.js'
 import { peaksCss, peaksDefs, peaksMarkup } from './immortal-sect-peaks.js'
+import { cranesMarkup, grandeurCss, grandeurDefs, moonMarkup } from './immortal-sect-grandeur.js'
 import { crestPath, wavePath } from './wave-path.js'
 import type { WaveShape } from './wave-path.js'
 
-// Đại Tông Môn Tiên Cảnh (The Grand Immortal Sect): a zoomed-out night sky of deep jade (#07141f) over a rolling sea of cloud
+// The Grand Immortal Sect: a zoomed-out night sky of deep jade (#07141f) over a rolling sea of cloud
 // filling the bottom 30%. Floating peaks with halls, bridges, a spring and qi pillars stand in the
 // sky; the cloud sea and a blurred mist band hide their roots and leave no hard horizon.
-const SKY_TOP = '#07141f'
-const SKY_BOTTOM = '#0a1c2a'
+const SKY_TOP = '#0c0a2e'
+const SKY_MID = '#18184f'
+const SKY_BOTTOM = '#0b3550'
 const MIST_Y = 650
 
 type CloudLayer = WaveShape & { fill: string; crestOpacity: number; seconds: number; isReversed: boolean; delay: number; bobSeconds: number }
@@ -40,8 +42,14 @@ const cloudLayerCss = (layer: CloudLayer, index: number): string =>
 const defs = `
   <linearGradient id="tm-sky" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${SKY_TOP}"/>
+    <stop offset="0.5" stop-color="${SKY_MID}"/>
     <stop offset="1" stop-color="${SKY_BOTTOM}"/>
   </linearGradient>
+  <radialGradient id="tm-dawn" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffb86b" stop-opacity="0.55"/>
+    <stop offset="0.5" stop-color="#f472b6" stop-opacity="0.25"/>
+    <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
+  </radialGradient>
   <linearGradient id="tm-mist" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${SKY_BOTTOM}" stop-opacity="0"/>
     <stop offset="0.5" stop-color="#12303f" stop-opacity="0.95"/>
@@ -50,9 +58,9 @@ const defs = `
   <radialGradient id="tm-aurora" cx="0.5" cy="0.5" r="0.5">
     <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.22"/>
     <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
-  </radialGradient>${peaksDefs}${lifeDefs}${CULTIVATOR_DEFS}`
+  </radialGradient>${grandeurDefs}${peaksDefs}${lifeDefs}${CULTIVATOR_DEFS}`
 
-const css = `${peaksCss}${lifeCss}
+const css = `${grandeurCss}${peaksCss}${lifeCss}
   ${CLOUD_LAYERS.map(cloudLayerCss).join('\n  ')}
   @keyframes swell { from { transform: translateY(-3px); } to { transform: translateY(3px); } }`
 
@@ -61,7 +69,8 @@ export const immortalSect = (formation: SkyLayer): string => {
   const stars = STARS.map(([x, y, radius]) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d9f5f2" opacity="0.5"/>`).join('')
   const body = `
   <rect width="1600" height="900" fill="url(#tm-sky)"/>
-  <ellipse cx="1240" cy="260" rx="520" ry="260" fill="url(#tm-aurora)"/>${stars}${peaksMarkup()}${lifeMarkup()}${formation.markup}
+  <ellipse cx="1240" cy="260" rx="520" ry="260" fill="url(#tm-aurora)"/>${stars}${moonMarkup()}${cranesMarkup()}
+  <ellipse cx="800" cy="660" rx="1000" ry="110" fill="url(#tm-dawn)"/>${peaksMarkup()}${lifeMarkup()}${formation.markup}
   ${CLOUD_LAYERS.slice(0, 2).map(cloudLayerMarkup).join('\n  ')}
   <rect x="-60" y="${MIST_Y - 90}" width="1720" height="190" fill="url(#tm-mist)" filter="url(#soft-mist)"/>
   ${CLOUD_LAYERS.slice(2)

@@ -1,6 +1,6 @@
 import type { SkyLayer } from './sky-layer.js'
 
-// Kiếm tu ngự kiếm (Sword cultivators riding a flying sword): a pair of immortals, husband and wife, flying together in silhouette,
+// Sword cultivators riding a flying sword: a pair of immortals, husband and wife, flying together in silhouette,
 // leaning into the wind on a slim jade sword, held close in an embrace, her head resting against his shoulder.
 // Long hair, wide sleeves and sash stream back and ripple; a curling ribbon of sword qi follows.
 // Drawn pointing right with the feet at the origin, then tilted along the flight line.

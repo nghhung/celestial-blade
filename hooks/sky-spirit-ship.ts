@@ -1,6 +1,6 @@
 import type { SkyLayer } from './sky-layer.js'
 
-// Tiên Cung Linh Chu (The Immortal Palace Spirit Ship), far away: a three-tier pavilion ship of thin curved roofs, soft lantern glow,
+// The Immortal Palace Spirit Ship, far away: a three-tier pavilion ship of thin curved roofs, soft lantern glow,
 // a faint array and a bank of mist round its keel, a phoenix at the bow and a silk of spirit light
 // behind. Drawn pointing right in local units, then shrunk to about 140px so it sits in the far
 // cloud layer. Lines are bold in local units because the whole thing is scaled down about four times.

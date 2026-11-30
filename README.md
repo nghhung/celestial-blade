@@ -1,73 +1,96 @@
-# Xianxia Sword Moon (Tiên Hiệp · Kiếm · Nguyệt)
+# Celestial Blade
 
-Giao diện tiên hiệp (xianxia) cho ứng dụng Claude Desktop (a xianxia night theme for the Claude Desktop app).
-Nó vẽ một nền động phía sau khung chat (an animated backdrop behind the chat), đặt các kiếm trận bay lên trên
-(flying-sword formations over it) và đổi chữ chờ thành những câu tu tiên (cultivation-style waiting words).
-Đây là một mod của Claude Code, một module hook gọi `$.theme.set`, không vá file nhị phân (a Claude Code mod:
-a hooks module that calls `$.theme.set`, no binary patching). Terminal và trình soạn thảo không vẽ theme, nên chỉ
-hiện ở app desktop và mobile (the terminal and editors draw no theme, so it only shows in the desktop and mobile apps).
+A xianxia night theme for Claude Code. It paints an animated backdrop behind the chat in the desktop and mobile apps, flies sword formations over it, follows your cursor with a flying sword, and gives the terminal a matching moon-and-sword look.
 
-## Cài đặt (Install)
+It is a Claude Code mod: a hooks module that calls `$.theme.set`. No binary patching.
 
-Trong một phiên Claude Code ở terminal (in a Claude Code terminal session):
+![Celestial Blade demo: the night sea scene with the three talents sword formation](docs/images/demo-night-sea.gif)
+
+## Install
+
+In a Claude Code terminal session:
 
 ```text
-/plugin install xianxia-sword-moon --marketplace nghhung/xianxia-sword-moon
+/plugin install celestial-blade --marketplace nghhung/celestial-blade
 ```
 
-Trả lời `y` để thêm marketplace, rồi chọn phạm vi (answer `y` to add the marketplace, then pick a scope).
-Theme được áp dụng khi phiên bắt đầu và lại ở mỗi tin nhắn (applied when a session starts and again on every message).
+Answer `y` to add the marketplace, then pick a scope. The theme is applied when a session starts and again on every message.
 
-## Cảnh (Scenes)
+To try a local checkout instead:
 
-Đổi bằng `/canh <tên>`, hoặc gõ `/canh` để xoay vòng (switch with `/canh <name>`, or type `/canh` alone to rotate).
+```bash
+claude --plugin-dir ~/celestial-blade
+```
 
-| Cảnh (Scene) | Bạn thấy gì (What you see) |
+## Scenes
+
+Switch with `/scene <name>`, or type `/scene` alone to rotate.
+
+| Scene | What you see |
 | --- | --- |
-| `bien-dem` (Biển Đêm · night sea, mặc định/default) | Trăng trên biển đêm với sóng và gợn ánh trăng, Kim Long (golden dragon), Hỏa Phượng Hoàng (fire phoenix), Tiên Cung Linh Chu (spirit ship) và kiếm tu ngự kiếm (a cultivator on a sword) |
-| `tong-mon` (Đại Tông Môn · immortal sect) | Tông môn trên các ngọn núi bay với điện các, cầu treo, suối và cột linh khí, trên biển mây (a sect of floating peaks with halls, rope bridges, a spring and qi pillars above a sea of cloud) |
-| `chien-truong` (Chiến Trường · battlefield) | Huyết nguyệt trên dãy kiếm trủng, hai hạm đội đông đảo và đội hình chữ V của kiếm tu (a blood moon over a ridge of planted swords, two massed fleets and V-formations of sword riders) |
+| `night-sea` (default) | A moon over a night sea with waves and moonlight ripples, a golden dragon, a fire phoenix, a spirit ship and a cultivator on a sword |
+| `immortal-sect` | A sect on floating peaks with pagodas, rope bridges, cranes and qi pillars, under a huge moon above a sea of cloud |
+| `battlefield` | A blood moon over a ridge of planted swords, two massed fleets, V-formations of sword riders and elders of every cultivation rank behind them. Each lightning strike lights the ground below |
 
-## Kiếm trận (Sword formations)
+![Night sea](docs/images/scene-night-sea.jpg)
+![Immortal sect](docs/images/scene-immortal-sect.jpg)
+![Battlefield](docs/images/scene-battlefield.jpg)
 
-Đổi bằng `/kiem-tran <tên>`, hoặc gõ `/kiem-tran` để xoay vòng (switch with `/kiem-tran <name>`, or type it alone to rotate).
-Kiếm trận bay ở mọi cảnh (a formation flies in every scene).
+## Sword formations
 
-| Kiếm trận (Formation) | Chuyển động (Movement) |
+Switch with `/formation <name>`, or type `/formation` alone to rotate. A formation flies in every scene.
+
+| Formation | Movement |
 | --- | --- |
-| `thanh-phong` (Tam Tài · three talents, mặc định/default) | Ba thanh kiếm xanh ngọc đuổi nhau trên một elip nghiêng (three jade swords chase each other round a tilted ellipse) |
-| `tu-tieu` (Cửu Cung Lôi Trận · purple thunder) | Sáu thanh kiếm tím xoay thành vòng, sét nối các mũi kiếm (six violet swords turn in a ring, with lightning between their tips) |
-| `hoa-linh` (Chu Tước Liên Hoa · vermilion lotus) | Tám thanh kiếm lửa xòe như cánh sen rồi lần lượt lướt ra (eight fire swords open like lotus petals, then take turns to sweep out) |
-| `van-kiem` (Vạn Kiếm Quy Tông · ten thousand swords) | Hai mươi bốn thanh kiếm xoắn vào tâm trận, xoáy rồi tản ra (twenty-four swords spiral into the array, whirl, then scatter) |
+| `three-talents` (default) | Three jade swords chase each other round a tilted ellipse |
+| `purple-thunder` | Six violet swords turn in a ring, with lightning between their tips |
+| `vermilion-lotus` | Eight fire swords open like lotus petals, then take turns to sweep out |
+| `ten-thousand-swords` | Twenty-four swords spiral into the array, whirl, then scatter |
 
-## Lệnh khác (Other commands)
+| | |
+| --- | --- |
+| ![Three talents](docs/images/formation-three-talents.jpg) | ![Purple thunder](docs/images/formation-purple-thunder.jpg) |
+| ![Vermilion lotus](docs/images/formation-vermilion-lotus.jpg) | ![Ten thousand swords](docs/images/formation-ten-thousand-swords.jpg) |
 
-- `/xianxia-off` tắt giao diện (turns the look off). `/xianxia-off on` bật lại (brings it back).
-- Cảnh và kiếm trận bạn chọn giữ đến khi mod nạp lại; phiên mới bắt đầu với mặc định (your choice lasts until the mod reloads; a new session starts on the defaults).
+## Cursor sword and click formations
 
-## Chữ chờ (Waiting words)
+On the desktop app a sword follows the pointer. Its tip turns the way it moves, and it takes the design of the chosen formation: jade, violet, fire or gold.
 
-Khi Claude đang nghĩ, vòng quay hiện một trong các câu (while Claude thinks, the spinner shows one of):
-Đang vận chuyển chu thiên (Circulating the Heavenly Cycle), Đang ngộ đạo chân kinh (Comprehending the True Scripture),
-Đang ngưng tụ kiếm khí (Condensing Sword Qi), Đang khai mở linh thức (Awakening the Spirit Sense),
-Đang luyện hóa đan dược (Refining the Elixir), Đang diễn hóa kiếm trận (Unfolding the Sword Array).
+By default no formation shows. Click anywhere, even over the chat, and swords split off the cursor sword and fly into the formation around that point, with a neon ring and hexagon. The formation holds for a few seconds, then fades.
 
-## Kiếm theo chuột và kiếm trận khi bấm (Cursor sword and click formations)
+This runs as a GPU shader, so it is desktop only. Mobile and Reduce Motion keep the plain scene. Weak GPUs show the scene without the shader.
 
-Trên app desktop, một thanh kiếm đi theo con trỏ, mũi kiếm quay theo hướng di chuyển, và đổi kiểu theo kiếm trận bạn chọn: ngọc, tím, lửa hoặc vàng (on the desktop app a sword follows the pointer, its tip turning the way it moves, and takes the design of the chosen formation: jade, violet, fire or gold).
-Mặc định không có kiếm trận. Bấm chuột ở đâu (kể cả trên khung chat), các thanh kiếm tách ra khỏi kiếm theo chuột, bay vào kiếm trận quanh điểm bấm với vòng tròn và lục giác neon, giữ vài giây rồi mờ dần (by default no formation shows; click anywhere, even over the chat, and swords split off the cursor sword and fly into the formation around that point, with a neon ring and hexagon, hold a few seconds, then fade).
-Hiệu ứng này chạy bằng shader trên GPU, nên chỉ có trên desktop; mobile và chế độ giảm chuyển động giữ cảnh tĩnh (it runs as a GPU shader, so desktop only; mobile and Reduce Motion keep the plain scene).
+## Terminal look
 
-## Hiệu ứng sặc sỡ (Vivid effects)
+Pick the **Celestial Blade** theme with `/theme` in the terminal. Everything below only shows while that theme is picked, so other themes are left alone.
 
-Mọi cảnh đều có thêm (every scene adds): cực quang ba dải màu (three aurora ribbons), mảng sắc tím, ngọc, hồng thở chậm (slow-breathing violet, teal and rose washes), sao nhiều màu lấp lánh (twinkling coloured stars), sao băng (meteors) và linh khí bay lên (rising spirit-qi motes). Khung chat của bạn viền tím, của Claude viền ngọc (your bubble glows violet, Claude's glows jade).
+- A night-blue palette with moon gold, jade and violet, defined for every theme role.
+- A banner above the prompt until your first message: a gradient sky, a pulsing golden moon and petals drifting past, repainted about 15 times a second without redrawing the screen.
+- A violet card round your prompts, labelled "Fellow Daoist".
+- A moon-and-sword rule above each reply.
+- Fenced code drawn as a snippet card: a rounded frame, the language and line count, a line-number gutter and a `⧉ Copy` button (clicks need fullscreen mode).
+- Cultivation-style closing words such as "Condensed Sword Qi", a moon-phase spinner and a `⚔ Celestial Blade` badge in the footer.
 
-## Ghi chú (Notes)
+## Other commands
 
-- Tất cả là tranh vector vẽ từ code; nền được dựng từ `hooks/` khi nạp, không có file ảnh (everything is vector art drawn from code, no image files).
-- Một số cảnh khá nặng (lớn nhất khoảng 90.000 ký tự SVG). Nếu máy giật, thử `/canh bien-dem` và kiếm trận nhẹ như `thanh-phong` (some scenes are heavy; if animation stutters, try `/canh bien-dem` and a lighter formation).
-- Màu lấy từ `hooks/make-colors.js`, một công cụ sao chép từ skill tạo theme của Claude Code (colors come from a helper copied from Claude Code's theme-authoring skill).
+- `/blade-off` turns the look off. `/blade-off on` brings it back.
+- Your scene and formation stay until the mod reloads. A new session starts on the defaults.
 
-## Giấy phép (License)
+## Waiting words
 
-MIT. Xem `LICENSE` (see `LICENSE`).
+While Claude thinks, the spinner shows one of: Circulating the Heavenly Cycle, Comprehending the True Scripture, Condensing Sword Qi, Awakening the Spirit Sense, Refining the Elixir, Unfolding the Sword Array.
+
+## Vivid effects
+
+Every scene adds three aurora ribbons, slow-breathing violet, teal and rose washes, twinkling coloured stars, meteors and rising spirit-qi motes. Your chat bubble glows violet and Claude's glows jade.
+
+## Notes
+
+- Everything is vector art drawn from code. The backdrops are built from `hooks/` on load, with no image files.
+- Some scenes are heavy (the largest is about 130,000 SVG characters). If animation stutters, try `/scene night-sea` and a lighter formation such as `three-talents`.
+- Colours come from `hooks/make-colors.js`, a helper copied from Claude Code's theme-authoring skill.
+- The terminal draws no backdrop or SVG, so the scenes appear in the desktop and mobile apps only. The terminal gets the colour theme and the banner, cards and snippets described above.
+
+## License
+
+MIT. See `LICENSE`.

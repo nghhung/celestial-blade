@@ -1,10 +1,10 @@
-import { fleetCss, fleetDefs, fleetMarkup } from './battlefield-fleet.js'
+import { fleetCss, fleetDefs, fleetMarkup, groundFlashDefs, groundFlashMarkup } from './battlefield-fleet.js'
 import { ridgeCss, ridgeDefs, ridgeMarkup } from './battlefield-ridge.js'
 import { branchedBolt, stormFlashCss } from './lightning.js'
 import { svgShell } from './scene-shell.js'
 import type { SkyLayer } from './sky-layer.js'
 
-// Chiến Trường (Battlefield), drawn as ink and silhouette: a deep night sky (#0d0a12 down to #1a0d16), one large
+// The Battlefield, drawn as ink and silhouette: a deep night sky (#0d0a12 down to #1a0d16), one large
 // dim blood moon behind thin cloud, a near-black ridge of mountains with a graveyard of planted
 // swords along the foot, two massed fleets of war ships (a jade-and-gold host on the left, a red-and-purple one on the
 // right) with V-formations of sword riders gathering at either side, and a single quiet accent, a thin bolt in far high cloud every ten seconds.
@@ -38,7 +38,7 @@ const defs = `
     <stop offset="0" stop-color="#d8b4fe" stop-opacity="0.9"/>
     <stop offset="0.5" stop-color="#a78bfa" stop-opacity="0.35"/>
     <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
-  </radialGradient>${ridgeDefs}${fleetDefs}`
+  </radialGradient>${ridgeDefs}${fleetDefs}${groundFlashDefs}`
 
 const css = `${ridgeCss}${fleetCss}
   .glow-0 { animation: glow-flash ${STORM_SECONDS}s ease-out infinite; animation-delay: ${STORM_DELAY}s; }
@@ -68,7 +68,7 @@ const storm = (): string => {
 
 /** `formation` is the sword formation flying in the open sky above the field. */
 export const battlefield = (formation: SkyLayer): string => {
-  const body = `${sky()}${storm()}${fleetMarkup()}${formation.markup}${ridgeMarkup()}`
+  const body = `${sky()}${storm()}${fleetMarkup()}${formation.markup}${ridgeMarkup()}${groundFlashMarkup()}`
 
   return svgShell({ defs: `${defs}${formation.defs}`, css: `${css}${formation.css}`, body })
 }

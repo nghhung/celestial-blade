@@ -12,7 +12,7 @@ const PALETTE = ['#38bdf8', '#2dd4bf', '#a78bfa', '#f472b6', '#facc15', '#fb923c
 
 const STAR_COUNT = 46
 const STAR_BAND_HEIGHT = 520
-const MOTE_COUNT = 30
+const MOTE_COUNT = 24
 const SCENE_WIDTH = 1600
 const SCENE_HEIGHT = 900
 

@@ -1,3 +1,4 @@
+import { eldersCss, eldersDefs, eldersMarkup } from './battlefield-elders.js'
 import { PALETTES, shipDefs, shipGradients } from './battlefield-ships.js'
 import type { Detail, Side } from './battlefield-ships.js'
 import { branchedBolt, stormFlashCss } from './lightning.js'
@@ -9,7 +10,6 @@ import { seeded } from './seeded-random.js'
 // around each, pillars of spirit light rising from the fleets, and purple and gold lightning between
 // them. The middle stays open for the sword formation.
 const SHIP_UNITS = 600
-const RIDER_OPACITY = 0.85
 
 type Ship = { side: Side; detail: Detail; x: number; y: number; length: number }
 
@@ -59,36 +59,41 @@ const riderDef = (side: Side): string => {
   const p = PALETTES[side]
 
   return `<g id="rider-${side}">
-    <path d="M-34 0H-12" stroke="${p.b}" stroke-width="1.1" stroke-opacity="0.5" stroke-linecap="round"/>
-    <path d="M-12 0H8" stroke="${p.a}" stroke-width="1.8" stroke-opacity="${RIDER_OPACITY}" stroke-linecap="round"/>
+    <path d="M-34 0H-12" stroke="${p.b}" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
+    <path d="M-14 0H10" stroke="${p.a}" stroke-width="4" stroke-opacity="0.22" stroke-linecap="round"/>
+    <path d="M-12 0H8" stroke="${p.a}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M-2 -1V-9" stroke="${p.b}" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
     <path d="M-2 -1V-9" stroke="#0c0810" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="-2" cy="-11" r="1.9" fill="#0c0810" stroke="${p.b}" stroke-opacity="0.5" stroke-width="0.8"/>
   </g>`
 }
 
-const V_SPREAD_X = 18
-const V_SPREAD_Y = 13
+const V_SPREAD_X = 21
+const V_SPREAD_Y = 15
+const RIDER_SIZE_LEAST = 0.7
+const RIDER_SIZE_SPAN = 0.4
 
 /** A V of riders: leader at the point, pairs trailing back on both wings. */
 const swarm = (side: Side, tip: Point, count: number, seed: number): string => {
   const random = seeded(seed)
   const toward = side === 'left' ? 1 : -1
 
-  return Array.from({ length: count }, (_, index) => {
+  const riders = Array.from({ length: count }, (_, index) => {
     const row = Math.ceil(index / 2)
     const wing = index % 2 === 0 ? 1 : -1
     const x = tip.x - toward * row * V_SPREAD_X + (random() - 0.5) * 6
     const y = tip.y + (index === 0 ? 0 : wing * row * V_SPREAD_Y) + (random() - 0.5) * 6
-    const size = 0.7 + random() * 0.45
+    const size = RIDER_SIZE_LEAST + random() * RIDER_SIZE_SPAN
 
-    return `<g class="bob-${index % 3}"><use href="#rider-${side}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(toward * size).toFixed(2)} ${size.toFixed(2)})"/></g>`
+    return `<use href="#rider-${side}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(toward * size).toFixed(2)} ${size.toFixed(2)})"/>`
   }).join('')
+
+  return `<g class="bob-${seed % 3}">${riders}</g>`
 }
 
-// [tip x, tip y, riders, seed]: three V-formations a side, 40 riders each.
-const LEFT_VS: readonly (readonly [number, number, number, number])[] = [[610, 300, 14, 5], [570, 200, 13, 8], [545, 400, 13, 21]]
-const RIGHT_VS: readonly (readonly [number, number, number, number])[] = [[990, 340, 14, 12], [1035, 230, 13, 31], [1055, 430, 13, 44]]
+// [tip x, tip y, riders, seed]: five V-formations a side, 76 riders each.
+const LEFT_VS: readonly (readonly [number, number, number, number])[] = [[610, 300, 18, 5], [570, 200, 16, 8], [545, 400, 16, 21], [500, 120, 14, 34], [480, 500, 14, 47]]
+const RIGHT_VS: readonly (readonly [number, number, number, number])[] = [[990, 340, 18, 12], [1035, 230, 16, 31], [1055, 430, 16, 44], [1100, 130, 14, 52], [1120, 500, 14, 63]]
 
 // Pillars of spirit light from the fleets: [x, base y, height, side].
 const PILLARS: readonly (readonly [number, number, number, Side])[] = [
@@ -102,42 +107,69 @@ const pillars = (): string =>
       `<rect class="pillar" style="animation-delay:-${(index * 1.3).toFixed(1)}s" x="${x - 4}" y="${y - height}" width="8" height="${height}" fill="url(#pillar-${side})"/>`,
   ).join('')
 
-// Two strikes at the middle of the sky on unrelated cycles: purple, then gold.
+// Five strikes across the sky on unrelated cycles (5 to 11 seconds), so no spot flashes more than once every few seconds.
 type Strike = { from: Point; to: Point; seed: number; seconds: number; delay: number; core: string; halo: string }
 
 const STRIKES: readonly Strike[] = [
-  { from: { x: 720, y: 110 }, to: { x: 880, y: 300 }, seed: 4, seconds: 6.3, delay: -1, core: '#f3e8ff', halo: '#a855f7' },
-  { from: { x: 900, y: 130 }, to: { x: 740, y: 320 }, seed: 13, seconds: 8.1, delay: -4, core: '#fef9c3', halo: '#facc15' },
+  { from: { x: 720, y: 100 }, to: { x: 880, y: 300 }, seed: 4, seconds: 6.3, delay: -1, core: '#ffffff', halo: '#a855f7' },
+  { from: { x: 900, y: 120 }, to: { x: 740, y: 320 }, seed: 13, seconds: 8.1, delay: -4, core: '#fffbe0', halo: '#facc15' },
+  { from: { x: 560, y: 50 }, to: { x: 650, y: 270 }, seed: 21, seconds: 7.2, delay: -2, core: '#e0fbff', halo: '#22d3ee' },
+  { from: { x: 1040, y: 60 }, to: { x: 950, y: 280 }, seed: 29, seconds: 9.4, delay: -6, core: '#ffe4ea', halo: '#fb3b5c' },
+  { from: { x: 805, y: 30 }, to: { x: 790, y: 340 }, seed: 37, seconds: 11, delay: -8, core: '#ffffff', halo: '#e879f9' },
 ]
-const STRIKE_PEAK = 0.65
+const STRIKE_PEAK = 0.9
+const BOLT_HALO_WIDTH = 5
+const BOLT_MID_WIDTH = 2.4
+const BOLT_CORE_WIDTH = 1.5
 
 const strike = (one: Strike, index: number): string => {
   const bolt = branchedBolt(one.from, one.to, one.seed)
+  const glowX = (one.from.x + one.to.x) / 2
+  const glowY = (one.from.y + one.to.y) / 2
 
-  return `<ellipse class="spark-glow-${index}" cx="800" cy="220" rx="260" ry="130" fill="url(#strike-glow-${index})" opacity="0"/>
-  <g class="spark-bolt-${index}" opacity="0" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 7px ${one.halo})">
-    <path d="${bolt.main}${bolt.branches}" stroke="${one.halo}" stroke-width="6" opacity="0.5"/>
-    <path d="${bolt.main}" stroke="${one.core}" stroke-width="2.2"/>
-    <path d="${bolt.branches}" stroke="${one.core}" stroke-width="1.2"/>
+  return `<ellipse class="spark-glow-${index}" cx="${glowX}" cy="${glowY}" rx="320" ry="190" fill="url(#strike-glow-${index})" opacity="0"/>
+  <g class="spark-bolt-${index}" opacity="0" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 3px ${one.halo})">
+    <path d="${bolt.main}${bolt.branches}" stroke="${one.halo}" stroke-width="${BOLT_HALO_WIDTH}" opacity="0.4"/>
+    <path d="${bolt.main}${bolt.branches}" stroke="${one.core}" stroke-width="${BOLT_MID_WIDTH}" opacity="0.55"/>
+    <path d="${bolt.main}" stroke="${one.core}" stroke-width="${BOLT_CORE_WIDTH}"/>
+    <path d="${bolt.branches}" stroke="${one.core}" stroke-width="0.9"/>
   </g>`
 }
 
+// Each strike also lights the ground: a wide pool of its colour over the ridge and the planted swords, one smooth beat
+// (up fast, down slowly) on the strike's own cycle. One swing per strike, so a big lit area never reads as flicker.
+const GROUND_Y = 790
+const GROUND_PEAK = 0.55
+
+/** Drawn after the ridge so the light falls on it and on the graveyard of swords. */
+export const groundFlashMarkup = (): string =>
+  STRIKES.map(
+    (one, index) =>
+      `<ellipse class="spark-ground-${index}" cx="${one.to.x}" cy="${GROUND_Y}" rx="620" ry="200" fill="url(#strike-ground-${index})" opacity="0"/>`,
+  ).join('')
+
 export const fleetMarkup = (): string =>
-  `${SHIPS.filter(ship => ship.detail === 'far').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'mid').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'fore').map(shipMarkup).join('')}
+  `${eldersMarkup()}${SHIPS.filter(ship => ship.detail === 'far').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'mid').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'fore').map(shipMarkup).join('')}
   ${pillars()}${LEFT_VS.map(([x, y, count, seed]) => swarm('left', { x, y }, count, seed)).join('')}${RIGHT_VS.map(([x, y, count, seed]) => swarm('right', { x, y }, count, seed)).join('')}
   ${STRIKES.map(strike).join('')}`
 
-export const fleetDefs = `${shipGradients}${shipDefs}${riderDef('left')}${riderDef('right')}
+export const fleetDefs = `${shipGradients}${shipDefs}${eldersDefs}${riderDef('left')}${riderDef('right')}
   <linearGradient id="pillar-left" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.6"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></linearGradient>
   <linearGradient id="pillar-right" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4444" stop-opacity="0.6"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
-  <radialGradient id="strike-glow-0" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c084fc" stop-opacity="0.9"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
-  <radialGradient id="strike-glow-1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fde047" stop-opacity="0.9"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>`
+  ${STRIKES.map(one => `<radialGradient id="strike-glow-${STRIKES.indexOf(one)}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${one.halo}" stop-opacity="0.95"/><stop offset="1" stop-color="${one.halo}" stop-opacity="0"/></radialGradient>`).join('\n  ')}`
 
-export const fleetCss = `
+export const groundFlashDefs = STRIKES.map(
+  (one, index) =>
+    `<radialGradient id="strike-ground-${index}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${one.core}" stop-opacity="0.9"/><stop offset="0.35" stop-color="${one.halo}" stop-opacity="0.6"/><stop offset="1" stop-color="${one.halo}" stop-opacity="0"/></radialGradient>`,
+).join('\n  ')
+
+export const fleetCss = `${eldersCss}
   .ring { animation: ring-march 7s linear infinite; }
   @keyframes ring-march { to { stroke-dashoffset: -52; } }
   .pillar { animation: pillar 5.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate; }
   @keyframes pillar { from { opacity: 0.35; } to { opacity: 0.85; } }
   ${STRIKES.map((one, index) => `.spark-glow-${index} { animation: glow-flash-strong ${one.seconds}s ease-out infinite; animation-delay: ${one.delay}s; }
   .spark-bolt-${index} { animation: bolt-flash-strong ${one.seconds}s ease-out infinite; animation-delay: ${one.delay}s; }`).join('\n  ')}
+  ${STRIKES.map((one, index) => `.spark-ground-${index} { animation: ground-lit ${one.seconds}s ease-out infinite; animation-delay: ${one.delay}s; }`).join('\n  ')}
+  @keyframes ground-lit { 0% { opacity: 0; } 1.5% { opacity: ${GROUND_PEAK}; } 6% { opacity: ${(GROUND_PEAK * 0.6).toFixed(2)}; } 16% { opacity: 0; } 100% { opacity: 0; } }
   ${stormFlashCss(STRIKE_PEAK, '-strong')}`

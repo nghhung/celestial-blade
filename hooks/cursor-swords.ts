@@ -1,9 +1,9 @@
-import { abs, atan, buffer, clamp, cos, dot, dt, exp, first, floor, fract, length, max, mix, mod, normalize, picture, pointer, pointerCount, pointers, pow, range, shader, shapes, sin, size, smoothstep, step, table, time, values, vec2, vec3, vec4 } from 'claude-code/shader'
+import { abs, atan, buffer, clamp, cos, dot, dt, exp, first, floor, fract, length, max, min, mix, mod, normalize, picture, pointer, pointerCount, pointers, pow, range, shader, shapes, sin, size, smoothstep, step, table, time, values, vec2, vec3, vec4 } from 'claude-code/shader'
 import type { Buffer } from 'claude-code/shader'
 
 // Drawn on the GPU over the scene (desktop only; where shaders do not play, the Svg shows as it is):
 //  1. A sword that follows the pointer and turns its tip toward the way it moves. Its design is the chosen formation's
-//     sword: jade (thanh-phong), violet (tu-tieu), fire (hoa-linh) or gold (van-kiem).
+//     sword: jade (three-talents), violet (purple-thunder), fire (vermilion-lotus) or gold (ten-thousand-swords).
 //  2. A click (on the bare backdrop or over the chat) splits that formation's swords off the cursor sword. They fly out
 //     into the formation around the click point, fly in it for a few seconds, then fade. No formation shows until a click.
 // Every sword is a small quad painted in its own units (pommel at 0, tip at 160), so cost follows the swords drawn, not
@@ -47,7 +47,19 @@ const REACH = 205
 const SWORD_BASE_LENGTH = 66
 const QUAD_BACK = -100
 const QUAD_FRONT = 180
-const QUAD_HALF_HEIGHT = 36
+const QUAD_HALF_HEIGHT = 46
+const NEON_BLADE_START = 8
+const NEON_BLADE_END = 160
+const NEON_FADE_ACROSS_NEAR = 24
+const NEON_FADE_ACROSS_FAR = 46
+const NEON_FADE_TIP_NEAR = 150
+const NEON_FADE_TIP_FAR = 180
+const NEON_PULSE_RATE = 7
+const NEON_BLOOM_FALLOFF = 0.07
+const NEON_BLOOM_STRENGTH = 0.85
+const NEON_RIM_FALLOFF = 0.3
+const NEON_RIM_STRENGTH = 0.75
+const NEON_BRIGHTEN = 1.3
 const FORMATION_RESOLUTION = 1.5
 const FORMATION_COVER = 0.3
 const RING_OUTER = 95
@@ -202,7 +214,7 @@ const wingGuard = (light: vec4, x: number, reach: number, red: number, green: nu
   return over(light, red, green, blue, wing)
 }
 
-// Thanh Phong (jade): pale blade with a bright runic spine, gold wing guard, teal hilt, jade gem, gold pommel, jade tassel.
+// Jade Wind (three-talents): pale blade with a bright runic spine, gold wing guard, teal hilt, jade gem, gold pommel, jade tassel.
 const jadeDesign = (x: number, y: number): vec4 => {
   const reach = abs(y)
   let light = over(vec4(0, 0, 0, 0), 0.22, 0.74, 0.97, aura(x, y, 80, 80) * 0.35)
@@ -222,7 +234,7 @@ const jadeDesign = (x: number, y: number): vec4 => {
   return over(light, 0.96, 0.78, 0.35, inside(length(vec2(x - 4, y)) - 4.4))
 }
 
-// Tu Tieu (violet thunder): angular dark violet blade, light violet edge, a white lightning bolt wound along it, crystal guard.
+// Purple Thunder (violet): angular dark violet blade, light violet edge, a white lightning bolt wound along it, crystal guard.
 const violetDesign = (x: number, y: number): vec4 => {
   const reach = abs(y)
   let light = over(vec4(0, 0, 0, 0), 0.66, 0.33, 0.97, aura(x, y, 80, 80) * 0.4)
@@ -239,7 +251,7 @@ const violetDesign = (x: number, y: number): vec4 => {
   return over(light, 0.77, 0.71, 0.99, inside(length(vec2(x + 1, y)) - 4.5))
 }
 
-// Hoa Linh (fire): a rippling flame blade, red outer, orange body, yellow core, gold wing guard, deep red hilt.
+// Fire Spirit (vermilion-lotus): a rippling flame blade, red outer, orange body, yellow core, gold wing guard, deep red hilt.
 const fireDesign = (x: number, y: number): vec4 => {
   const ripple = abs(y - 3 * sin(x * 0.12 + time * 6) * step(44, x))
   let light = over(vec4(0, 0, 0, 0), 0.98, 0.45, 0.09, aura(x, y, 100, 60) * 0.45)
@@ -255,7 +267,7 @@ const fireDesign = (x: number, y: number): vec4 => {
   return over(light, 0.98, 0.75, 0.14, inside(length(vec2(x - 4, y)) - 4.6))
 }
 
-// Van Kiem (holy gold): a pale gold blade with a white spine, gold halo rings behind the hilt, small wings, white gem.
+// Ten Thousand Swords (holy gold): a pale gold blade with a white spine, gold halo rings behind the hilt, small wings, white gem.
 const goldDesign = (x: number, y: number): vec4 => {
   const reach = abs(y)
   const halo = length(vec2(x - 30, y))
@@ -276,7 +288,7 @@ const goldDesign = (x: number, y: number): vec4 => {
 }
 
 /** The sword of formation `kind`, at sword units `x` (along, pommel 0, tip 160) and `y` (across). */
-const designAt = (x: number, y: number, kind: number): vec4 =>
+const plainDesignAt = (x: number, y: number, kind: number): vec4 =>
   vec4(jadeDesign(x, y) * weightOf(kind, 0) + violetDesign(x, y) * weightOf(kind, 1) + fireDesign(x, y) * weightOf(kind, 2) + goldDesign(x, y) * weightOf(kind, 3))
 
 /** The neon colour of formation `kind`: jade, violet, fire or gold. */
@@ -286,6 +298,29 @@ const accentOf = (kind: number): vec3 =>
     0.92 * weightOf(kind, 0) + 0.52 * weightOf(kind, 1) + 0.55 * weightOf(kind, 2) + 0.82 * weightOf(kind, 3),
     0.83 * weightOf(kind, 0) + 0.99 * weightOf(kind, 1) + 0.15 * weightOf(kind, 2) + 0.28 * weightOf(kind, 3),
   )
+
+/**
+ * The sword with its neon on: colours pushed brighter, a tight saturated rim hugging the blade, and a wider bloom in the
+ * formation's colour that breathes. The bloom fades to nothing before the quad's edge, so no box shows round the sword.
+ */
+const designAt = (x: number, y: number, kind: number): vec4 => {
+  const base = plainDesignAt(x, y, kind)
+  const accent = accentOf(kind)
+  const distance = length(vec2(x - clamp(x, NEON_BLADE_START, NEON_BLADE_END), y))
+  const window = (1 - smoothstep(NEON_FADE_ACROSS_NEAR, NEON_FADE_ACROSS_FAR, abs(y))) * (1 - smoothstep(NEON_FADE_TIP_NEAR, NEON_FADE_TIP_FAR, x)) * smoothstep(QUAD_BACK, QUAD_BACK * 0.6, x)
+  const pulse = 0.86 + 0.14 * sin(time * NEON_PULSE_RATE)
+  const bloom = exp(-distance * NEON_BLOOM_FALLOFF) * window * pulse
+  const rim = exp(-distance * NEON_RIM_FALLOFF) * window * NEON_RIM_STRENGTH
+  const glow = clamp(bloom * NEON_BLOOM_STRENGTH + rim, 0, 1)
+  const free = 1 - base.w
+
+  return vec4(
+    min(base.x * NEON_BRIGHTEN, 1) + accent.x * glow * free,
+    min(base.y * NEON_BRIGHTEN, 1) + accent.y * glow * free,
+    min(base.z * NEON_BRIGHTEN, 1) + accent.z * glow * free,
+    base.w + glow * free,
+  )
+}
 
 /**
  * The neon array: a glowing outer circle, a turning dashed circle and a hexagon, in the formation's colour. A bright

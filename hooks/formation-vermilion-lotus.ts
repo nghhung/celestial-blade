@@ -5,7 +5,7 @@ import type { ArrayCenter } from './array-ring.js'
 import { FIRE, frame, hovering } from './scene-parts.js'
 import type { FormationParts } from './scene-parts.js'
 
-// Chu Tước Liên Hoa Trận (Vermilion Bird Lotus Array): eight fire swords open over the array like lotus petals (a long outer
+// Vermilion Bird Lotus Array: eight fire swords open over the array like lotus petals (a long outer
 // ring and a short inner one) and the whole flower breathes. One petal at a time then takes a
 // run: it leans into the turn, sweeps out along an arc across the sky, and blooms back in place.
 const PETAL_COUNT = 8

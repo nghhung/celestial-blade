@@ -5,7 +5,7 @@
 /** Draws a part once, then again flipped over the blade's axis. */
 const both = (part: string): string => `${part}<g transform="scale(1 -1)">${part}</g>`
 
-// Thanh Phong (Jade Wind): slim jade blade with glowing runes, gold wing guard, a jade tassel streaming from the pommel.
+// Jade Wind: slim jade blade with glowing runes, gold wing guard, a jade tassel streaming from the pommel.
 const JADE_SWORD = `
   <path d="M0 0 C-30 9 -52 -7 -84 9 C-62 13 -40 4 -18 9" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
   <path d="M0 0 C-26 -6 -46 6 -70 -4" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
@@ -18,7 +18,7 @@ const JADE_SWORD = `
   <circle cx="39" cy="0" r="3.4" fill="#5ff2e6" stroke="#f4c85a" stroke-width="1"/>
   <circle cx="4" cy="0" r="4.4" fill="#f4c85a" stroke="#a87a1c" stroke-width="0.8"/>`
 
-// Tử Tiêu (Purple Thunder): sharp angular violet blade with zig-zag lightning wrapped around it.
+// Purple Thunder: sharp angular violet blade with zig-zag lightning wrapped around it.
 const VIOLET_SWORD = `
   <path d="M44 -8 L94 -11 L116 -6 L160 0 L116 6 L94 11 L44 8 Z" fill="#3b2468" stroke="#c084fc" stroke-width="1.2"/>
   <path d="M50 0 L152 0" stroke="#a855f7" stroke-width="1.8"/>
@@ -30,7 +30,7 @@ const VIOLET_SWORD = `
   <rect x="10" y="-3.5" width="24" height="7" rx="1.5" fill="#2a1a4a"/>
   <path d="M-8 0 L-2 -6 L4 0 L-2 6 Z" fill="#c4b5fd" stroke="#7c3aed" stroke-width="1"/>`
 
-// Hỏa Linh (Fire Spirit): a blade that ripples like a phoenix flame, with embers drifting behind it.
+// Fire Spirit: a blade that ripples like a phoenix flame, with embers drifting behind it.
 const FIRE_SWORD = `
   <circle cx="-6" cy="8" r="1.8" fill="#fde047"/><circle cx="-26" cy="-7" r="1.4" fill="#fb923c"/>
   <circle cx="-48" cy="6" r="1.6" fill="#fde047"/><circle cx="-70" cy="-9" r="1.2" fill="#fb923c"/>
@@ -44,7 +44,7 @@ const FIRE_SWORD = `
   <path d="M14 -3.4v6.8M20 -3.4v6.8M26 -3.4v6.8" stroke="#fbbf24" stroke-width="1" opacity="0.6"/>
   <circle cx="4" cy="0" r="4.6" fill="#fbbf24" stroke="#b91c1c" stroke-width="0.8"/>`
 
-// Vạn Kiếm (Ten Thousand Swords, holy gold): majestic blade standing in a gold halo ring behind the hilt.
+// Ten Thousand Swords (holy gold): majestic blade standing in a gold halo ring behind the hilt.
 const GOLD_SWORD = `
   <circle cx="30" cy="0" r="27" fill="none" stroke="#eab308" stroke-width="1.6" opacity="0.9"/>
   <circle cx="30" cy="0" r="19" fill="none" stroke="#fde68a" stroke-width="1" opacity="0.7"/>

@@ -4,7 +4,7 @@ import { makeColors } from './make-colors.js'
 
 // Night-blue grays, jade accent, gold elixir warning.
 export const { theme, problems } = makeColors({
-  label: 'Xianxia sword and moon',
+  label: 'Celestial Blade',
   roles: { accent: '#22d3ee', danger: '#fb7185', success: '#34d399', warning: '#fbbf24', pro: '#c084fc' },
   only: 'dark',
   dark: {
@@ -37,7 +37,7 @@ const ASSISTANT_BUBBLE: ThemeMessageRule = { ...BUBBLE, borderColor: '#2dd4bfaa'
 export const lookFor = (sceneName: string): ThemeSetArgs => ({
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: sceneName, glass: { tint: '#101c26', opacity: 0.3, blur: 0 } },
+  backdrop: { scene: sceneName, glass: false },
   style: { UserMessage: USER_BUBBLE, AssistantMessage: ASSISTANT_BUBBLE },
 })
 

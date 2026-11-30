@@ -2,7 +2,7 @@ import { keyframes, posesAlong, spread } from './motion.js'
 import type { Point } from './motion.js'
 import type { SkyLayer } from './sky-layer.js'
 
-// Kim Long (Golden Dragon): a golden Eastern dragon drawn as ONE continuous tapering shape along a sine-wave
+// The Golden Dragon: a golden Eastern dragon drawn as ONE continuous tapering shape along a sine-wave
 // spine, painted with a gold gradient and a glow. Head held high with deer antlers and fluttering
 // whiskers, a flame mane down the neck, four clawed legs half hidden in puffs of cloud. It flies
 // once across the sky in an arc that rises over the moon.
