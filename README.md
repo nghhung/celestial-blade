@@ -36,16 +36,33 @@ Switch with `/scene <name>`, or type `/scene` alone to rotate.
 ![Immortal sect](docs/images/scene-immortal-sect.jpg)
 ![Battlefield](docs/images/scene-battlefield.jpg)
 
-## Sword formations
+### Start the battle
 
-Switch with `/formation <name>`, or type `/formation` alone to rotate. A formation flies in every scene.
+Type `/battle` and the `battlefield` scene plays a real fight, once, with a winner. Every rider, elder and war ship is a unit with hit points:
 
-| Formation | Movement |
+| Rank | Hit points | Spell |
+| --- | --- | --- |
+| Foundation Establishment (riders on flying swords) | 2 | a small bolt, 1 damage |
+| Golden Core | 4 | a gold bolt, 2 damage |
+| Nascent Soul | 8 | a violet bolt, 4 damage |
+| Spirit Transforming | 16 | a beam, 8 damage |
+| Great Ascension | 32 | a beam, 16 damage |
+| War ship | 32 | two bolts per volley, 8 damage each, and a wide-area shell that deals 5 to every enemy near where it lands |
+
+Each spell leaves a living cultivator, flies to a living enemy and hits it. A unit dims as it loses hit points and vanishes at 0. The higher ranks join later, so the fight escalates. A host falls when its last cultivator falls: its fleet then sinks, the other host glows gold, and the field settles back into the standoff and every fallen unit returns.
+
+Every `/battle` is a different fight and either host can win. `/battle jade` or `/battle crimson` makes that host win. `/battle` again (or `/battle off`) calls it off. `/battle` from another scene switches to the battlefield first. The cursor sword rests while a battle plays and returns when it ends.
+
+## Swords
+
+Switch with `/sword <name>`, or type `/sword` alone to rotate. The sword's formation flies in every scene.
+
+| Sword | Movement |
 | --- | --- |
-| `three-talents` (default) | Three jade swords chase each other round a tilted ellipse |
-| `purple-thunder` | Six violet swords turn in a ring, with lightning between their tips |
-| `vermilion-lotus` | Eight fire swords open like lotus petals, then take turns to sweep out |
-| `ten-thousand-swords` | Twenty-four swords spiral into the array, whirl, then scatter |
+| `jade` (default) | Three jade swords chase each other round a tilted ellipse |
+| `thunder` | Six violet swords turn in a ring, with lightning between their tips |
+| `fire` | Eight fire swords open like lotus petals, then take turns to sweep out |
+| `gold` | Twenty-four swords spiral into the array, whirl, then scatter |
 
 | | |
 | --- | --- |
@@ -57,6 +74,8 @@ Switch with `/formation <name>`, or type `/formation` alone to rotate. A formati
 On the desktop app a sword follows the pointer. Its tip turns the way it moves, and it takes the design of the chosen formation: jade, violet, fire or gold.
 
 By default no formation shows. Click anywhere, even over the chat, and swords split off the cursor sword and fly into the formation around that point, with a neon ring and hexagon. The formation holds for a few seconds, then fades.
+
+Hold the mouse button down for 5 seconds and the cursor sword launches a swarm of eight swords that circle the held point and follow the pointer as you drag. It also casts sword shadows: every 0.4 seconds a fan of three translucent copies of the sword flies out along the way its tip points. Steer the mouse to turn the next volley. Let go and the swarm flies home and fades.
 
 This runs as a GPU shader, so it is desktop only. Mobile and Reduce Motion keep the plain scene. Weak GPUs show the scene without the shader.
 
@@ -87,7 +106,7 @@ Every scene adds three aurora ribbons, slow-breathing violet, teal and rose wash
 ## Notes
 
 - Everything is vector art drawn from code. The backdrops are built from `hooks/` on load, with no image files.
-- Some scenes are heavy (the largest is about 130,000 SVG characters). If animation stutters, try `/scene night-sea` and a lighter formation such as `three-talents`.
+- Some scenes are heavy (the largest is about 130,000 SVG characters). If animation stutters, try `/scene night-sea` and a lighter sword such as `/sword jade`.
 - Colours come from `hooks/make-colors.js`, a helper copied from Claude Code's theme-authoring skill.
 - The terminal draws no backdrop or SVG, so the scenes appear in the desktop and mobile apps only. The terminal gets the colour theme and the banner, cards and snippets described above.
 

@@ -1,4 +1,8 @@
-import { fleetCss, fleetDefs, fleetMarkup, groundFlashDefs, groundFlashMarkup } from './battlefield-fleet.js'
+import { battleGroundMarkup, battleSkyMarkup } from './battlefield-battle.js'
+import type { Plan } from './battlefield-battle-sim.js'
+import { battleDefs, battleTimelineCss } from './battlefield-battle-timeline.js'
+import { unitCss } from './battlefield-battle-units.js'
+import { fleetCss,fleetDefs, fleetMarkup, groundFlashDefs, groundFlashMarkup } from './battlefield-fleet.js'
 import { ridgeCss, ridgeDefs, ridgeMarkup } from './battlefield-ridge.js'
 import { branchedBolt, stormFlashCss } from './lightning.js'
 import { svgShell } from './scene-shell.js'
@@ -66,9 +70,14 @@ const storm = (): string => {
   </g>`
 }
 
-/** `formation` is the sword formation flying in the open sky above the field. */
-export const battlefield = (formation: SkyLayer): string => {
-  const body = `${sky()}${storm()}${fleetMarkup()}${formation.markup}${ridgeMarkup()}${groundFlashMarkup()}`
+/** `formation` is the sword formation flying in the open sky above the field; `plan` adds the one-shot fight of /battle. */
+export const battlefield = (formation: SkyLayer, plan?: Plan): string => {
+  const isBattle = plan !== undefined
+  const hitIds = isBattle ? new Set(plan.hits.keys()) : undefined
+  const fight = isBattle ? battleSkyMarkup(plan) : ''
+  const aftermath = isBattle ? battleGroundMarkup() : ''
+  const body = `${sky()}${storm()}${fleetMarkup(hitIds)}${formation.markup}${fight}${ridgeMarkup()}${groundFlashMarkup()}${aftermath}`
+  const battleParts = isBattle ? { defs: battleDefs, css: `${battleTimelineCss(plan)}\n  ${unitCss(plan)}` } : { defs: '', css: '' }
 
-  return svgShell({ defs: `${defs}${formation.defs}`, css: `${css}${formation.css}`, body })
+  return svgShell({ defs: `${defs}${formation.defs}${battleParts.defs}`, css: `${css}${formation.css}${battleParts.css}`, body })
 }

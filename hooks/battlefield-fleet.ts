@@ -11,10 +11,10 @@ import { seeded } from './seeded-random.js'
 // them. The middle stays open for the sword formation.
 const SHIP_UNITS = 600
 
-type Ship = { side: Side; detail: Detail; x: number; y: number; length: number }
+export type Ship = { side: Side; detail: Detail; x: number; y: number; length: number }
 
 // Pixels long: flagships about 110-130, then 75 down to 30. Left and right are laid out differently on purpose.
-const SHIPS: readonly Ship[] = [
+export const SHIPS: readonly Ship[] = [
   { side: 'left', detail: 'far', x: 70, y: 120, length: 30 },
   { side: 'left', detail: 'far', x: 200, y: 130, length: 38 },
   { side: 'left', detail: 'far', x: 440, y: 150, length: 34 },
@@ -42,7 +42,12 @@ const SHIPS: readonly Ship[] = [
 const place = (ship: Ship, scale: number): string =>
   `translate(${ship.x} ${ship.y}) scale(${(ship.side === 'right' ? -scale : scale).toFixed(3)} ${scale.toFixed(3)})`
 
-const shipMarkup = (ship: Ship, index: number): string => {
+/** A ship's id for /battle ("sl3": the left host's ship at index 3 of SHIPS). Far ships are scenery and take no part. */
+export const shipId = (ship: Ship, index: number): string => `s${ship.side[0]}${index}`
+
+export const SHIP_FIGHTERS: readonly { id: string; side: Side; x: number; y: number }[] = SHIPS.flatMap((ship, index) => (ship.detail === 'far' ? [] : [{ id: shipId(ship, index), side: ship.side, x: ship.x, y: ship.y }]))
+
+const shipMarkup = (ship: Ship, index: number, unitId?: string): string => {
   const scale = ship.length / SHIP_UNITS
   const glow = ''
   const ring =
@@ -51,7 +56,9 @@ const shipMarkup = (ship: Ship, index: number): string => {
       : ''
   const opacity = ship.detail === 'far' ? 0.8 : 1
 
-  return `${ring}<g class="bob-${index % 3}" opacity="${opacity}"><use href="#ship-${ship.detail}-${ship.side}" transform="${place(ship, scale)}"${glow}/></g>`
+  const drawn = `${ring}<g class="bob-${index % 3}" opacity="${opacity}"><use href="#ship-${ship.detail}-${ship.side}" transform="${place(ship, scale)}"${glow}/></g>`
+
+  return unitId === undefined ? drawn : `<g class="u-${unitId}">${drawn}</g>`
 }
 
 // Sword riders: one def per side (a sword in the host's first colour, a thread of its second, a slim dark figure).
@@ -68,32 +75,63 @@ const riderDef = (side: Side): string => {
   </g>`
 }
 
+// Riders come in three sizes: each is a small def with the flip and scale baked in, so a rider is just a position.
+const RIDER_SIZES = [0.78, 0.9, 1.02] as const
+const sizeBucket = (size: number): number => (size < 0.83 ? 0 : size < 0.97 ? 1 : 2)
+
+const riderSizeDefs = (side: Side): string => {
+  const toward = side === 'left' ? 1 : -1
+
+  return RIDER_SIZES.map((size, index) => `<g id="r${side[0]}${index}" transform="scale(${toward * size} ${size})"><use href="#rider-${side}"/></g>`).join('')
+}
+
 const V_SPREAD_X = 21
 const V_SPREAD_Y = 15
 const RIDER_SIZE_LEAST = 0.7
 const RIDER_SIZE_SPAN = 0.4
 
-/** A V of riders: leader at the point, pairs trailing back on both wings. */
-const swarm = (side: Side, tip: Point, count: number, seed: number): string => {
+export type RiderSpot = { x: number; y: number; size: number }
+
+/** Where each rider of a V sits: leader at the point, pairs trailing back on both wings. */
+const riderSpots = (side: Side, tip: Point, count: number, seed: number): RiderSpot[] => {
   const random = seeded(seed)
   const toward = side === 'left' ? 1 : -1
 
-  const riders = Array.from({ length: count }, (_, index) => {
+  return Array.from({ length: count }, (_, index) => {
     const row = Math.ceil(index / 2)
     const wing = index % 2 === 0 ? 1 : -1
     const x = tip.x - toward * row * V_SPREAD_X + (random() - 0.5) * 6
     const y = tip.y + (index === 0 ? 0 : wing * row * V_SPREAD_Y) + (random() - 0.5) * 6
     const size = RIDER_SIZE_LEAST + random() * RIDER_SIZE_SPAN
 
-    return `<use href="#rider-${side}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(toward * size).toFixed(2)} ${size.toFixed(2)})"/>`
-  }).join('')
-
-  return `<g class="bob-${seed % 3}">${riders}</g>`
+    return { x: Number(x.toFixed(0)), y: Number(y.toFixed(0)), size: Number(size.toFixed(2)) }
+  })
 }
 
 // [tip x, tip y, riders, seed]: five V-formations a side, 76 riders each.
 const LEFT_VS: readonly (readonly [number, number, number, number])[] = [[610, 300, 18, 5], [570, 200, 16, 8], [545, 400, 16, 21], [500, 120, 14, 34], [480, 500, 14, 47]]
 const RIGHT_VS: readonly (readonly [number, number, number, number])[] = [[990, 340, 18, 12], [1035, 230, 16, 31], [1055, 430, 16, 44], [1100, 130, 14, 52], [1120, 500, 14, 63]]
+
+const VS: Record<Side, readonly (readonly [number, number, number, number])[]> = { left: LEFT_VS, right: RIGHT_VS }
+
+/** Every rider of a host in order, each with the id ("rl0", "rr5") /battle uses to name who was hit. */
+export type Rider = RiderSpot & { id: string }
+const RIDER_V_SPOTS: Record<Side, RiderSpot[][]> = {
+  left: LEFT_VS.map(([x, y, count, seed]) => riderSpots('left', { x, y }, count, seed)),
+  right: RIGHT_VS.map(([x, y, count, seed]) => riderSpots('right', { x, y }, count, seed)),
+}
+
+export const RIDERS: Record<Side, Rider[]> = {
+  left: RIDER_V_SPOTS.left.flat().map((spot, index) => ({ ...spot, id: `rl${index}` })),
+  right: RIDER_V_SPOTS.right.flat().map((spot, index) => ({ ...spot, id: `rr${index}` })),
+}
+
+/** One V of riders as markup; `first` is the index of its first rider in RIDERS[side]. Only the riders in `hitIds` get a class the battle can animate. */
+const swarm = (side: Side, first: number, count: number, seed: number, hitIds: ReadonlySet<string>): string => {
+  const riders = RIDERS[side].slice(first, first + count).map(rider => `<use${hitIds.has(rider.id) ? ` class="u-${rider.id}"` : ''} href="#r${side[0]}${sizeBucket(rider.size)}" x="${rider.x}" y="${rider.y}"/>`).join('')
+
+  return `<g class="bob-${seed % 3}">${riders}</g>`
+}
 
 // Pillars of spirit light from the fleets: [x, base y, height, side].
 const PILLARS: readonly (readonly [number, number, number, Side])[] = [
@@ -101,10 +139,11 @@ const PILLARS: readonly (readonly [number, number, number, Side])[] = [
   [1370, 290, 220, 'right'], [1230, 450, 250, 'right'], [1450, 400, 210, 'right'], [1160, 230, 170, 'right'],
 ]
 
-const pillars = (): string =>
-  PILLARS.map(
-    ([x, y, height, side], index) =>
-      `<rect class="pillar" style="animation-delay:-${(index * 1.3).toFixed(1)}s" x="${x - 4}" y="${y - height}" width="8" height="${height}" fill="url(#pillar-${side})"/>`,
+const pillars = (host: Side): string =>
+  PILLARS.map(([x, y, height, side], index) =>
+    side === host
+      ? `<rect class="pillar" style="animation-delay:-${(index * 1.3).toFixed(1)}s" x="${x - 4}" y="${y - height}" width="8" height="${height}" fill="url(#pillar-${side})"/>`
+      : '',
   ).join('')
 
 // Five strikes across the sky on unrelated cycles (5 to 11 seconds), so no spot flashes more than once every few seconds.
@@ -148,12 +187,27 @@ export const groundFlashMarkup = (): string =>
       `<ellipse class="spark-ground-${index}" cx="${one.to.x}" cy="${GROUND_Y}" rx="620" ry="200" fill="url(#strike-ground-${index})" opacity="0"/>`,
   ).join('')
 
-export const fleetMarkup = (): string =>
-  `${eldersMarkup()}${SHIPS.filter(ship => ship.detail === 'far').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'mid').map(shipMarkup).join('')}${SHIPS.filter(ship => ship.detail === 'fore').map(shipMarkup).join('')}
-  ${pillars()}${LEFT_VS.map(([x, y, count, seed]) => swarm('left', { x, y }, count, seed)).join('')}${RIGHT_VS.map(([x, y, count, seed]) => swarm('right', { x, y }, count, seed)).join('')}
+// Each host is one group, so the battle can sink the loser's whole fleet; its riders sit in an inner group the battle can send charging.
+const hostMarkup = (side: Side, hitIds: ReadonlySet<string>): string => {
+  const ofDetail = (detail: Detail): string => SHIPS.map((ship, id) => ({ ship, id: shipId(ship, id) }))
+    .filter(({ ship }) => ship.side === side && ship.detail === detail)
+    .map(({ ship, id }, index) => shipMarkup(ship, index, hitIds.has(id) ? id : undefined)).join('')
+  let first = 0
+  const swarms = VS[side].map(([, , count, seed]) => {
+    const markup = swarm(side, first, count, seed, hitIds)
+
+    first += count
+    return markup
+  }).join('')
+
+  return `<g class="host-${side}">${eldersMarkup(side)}${ofDetail('far')}${ofDetail('mid')}${ofDetail('fore')}${pillars(side)}<g class="charge-${side}">${swarms}</g></g>`
+}
+
+/** `hitIds` names the riders a battle will animate; the plain scene passes none. */
+export const fleetMarkup = (hitIds: ReadonlySet<string> = new Set()): string => `${hostMarkup('left', hitIds)}${hostMarkup('right', hitIds)}
   ${STRIKES.map(strike).join('')}`
 
-export const fleetDefs = `${shipGradients}${shipDefs}${eldersDefs}${riderDef('left')}${riderDef('right')}
+export const fleetDefs = `${shipGradients}${shipDefs}${eldersDefs}${riderDef('left')}${riderDef('right')}${riderSizeDefs('left')}${riderSizeDefs('right')}
   <linearGradient id="pillar-left" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.6"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></linearGradient>
   <linearGradient id="pillar-right" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4444" stop-opacity="0.6"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></linearGradient>
   ${STRIKES.map(one => `<radialGradient id="strike-glow-${STRIKES.indexOf(one)}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${one.halo}" stop-opacity="0.95"/><stop offset="1" stop-color="${one.halo}" stop-opacity="0"/></radialGradient>`).join('\n  ')}`

@@ -4,6 +4,9 @@ import type { Buffer } from 'claude-code/shader'
 // Drawn on the GPU over the scene (desktop only; where shaders do not play, the Svg shows as it is):
 //  1. A sword that follows the pointer and turns its tip toward the way it moves. Its design is the chosen formation's
 //     sword: jade (three-talents), violet (purple-thunder), fire (vermilion-lotus) or gold (ten-thousand-swords).
+//  4. A long hold also casts sword shadows: translucent copies of the cursor sword thrown along its tip, a fan every 0.4 s.
+//  3. Hold the button down for HOLD_LAUNCH_SECONDS and the cursor sword launches a small swarm that circles the held point,
+//     lunges at it in turn, and follows the pointer while the button stays down; let go and the swarm flies home and fades.
 //  2. A click (on the bare backdrop or over the chat) splits that formation's swords off the cursor sword. They fly out
 //     into the formation around the click point, fly in it for a few seconds, then fade. No formation shows until a click.
 // Every sword is a small quad painted in its own units (pommel at 0, tip at 160), so cost follows the swords drawn, not
@@ -40,7 +43,37 @@ const SWORD_COUNTS = table([3, 6, 8, 24])
 const MOST_SWORDS = 24
 const RING_INSTANCE = 0
 const CURSOR_INSTANCE = MOST_SWORDS + 1
-const INSTANCE_COUNT = MOST_SWORDS + 2
+
+// The held-button swarm. The lunges are staggered and stop short of the held point, so no spot is crossed often enough to flash.
+const SWARM_COUNT = 8
+const SWARM_FIRST_INSTANCE = CURSOR_INSTANCE + 1
+// The sword shadows a long hold casts: every SHOT_INTERVAL seconds the cursor sword throws a fan of translucent copies of
+// itself along the way its tip points; each flies straight, thins out and is gone. A launch is a texel remembering where the
+// sword was, which way it pointed and when, so steering the mouse turns the next volley. Spaced well apart, so no spot is crossed
+// more than about twice a second.
+const SHOT_LAUNCHES = 4
+const SHOT_FAN = 3
+const SHOT_FAN_SPREAD = 0.17
+const SHOT_FIRST_INSTANCE = SWARM_FIRST_INSTANCE + SWARM_COUNT
+const INSTANCE_COUNT = MOST_SWORDS + 2 + SWARM_COUNT + SHOT_LAUNCHES * SHOT_FAN
+const SHOT_INTERVAL = 0.4
+const SHOT_SPEED = 720
+const SHOT_LIFE_SECONDS = 1.25
+const SHOT_APPEAR_SECONDS = 0.08
+const SHOT_SWORD_LENGTH = 62
+const SHOT_OPACITY = 0.62
+const HOLD_LAUNCH_SECONDS = 5
+const SWARM_FLIGHT_SECONDS = 0.7
+const SWARM_STAGGER = 0.07
+const SWARM_FOLLOW_RATE = 4.5
+const SWARM_RADIUS = 100
+const SWARM_RADIUS_BREATH = 16
+const SWARM_TURN_RATE = 0.8
+const SWARM_LUNGE_SECONDS = 4
+const SWARM_LUNGE_SHARE = 0.2
+const SWARM_PLUNGE = 0.62
+const SWARM_SWORD_LENGTH = 60
+const SWARM_FADE_SECONDS = 0.8
 
 // Geometry, in points and sword units.
 const REACH = 205
@@ -120,6 +153,61 @@ const clickFrom: Buffer = buffer({ size: [1, 1], float: 32 }, p => {
   const start = vec2(mix(vec2(previous.x, previous.y), vec2(here.x, here.y), hit.z))
 
   return vec4(start.x, start.y, 0, 0)
+})
+
+// The hold: x = the second a hold that passed HOLD_LAUNCH_SECONDS began (long ago until one does), y = 1 while it lasts,
+// z = the second it ended. A held press is a pointer that is down and has not lifted (`gone` 0).
+const hold: Buffer = buffer({ size: [1, 1], float: 32 }, p => {
+  const previous = hold.at(p.cell)
+  let holding = 0
+
+  for (const one of pointers) {
+    holding = max(holding, one.down * (1 - step(0.0001, one.gone)) * step(HOLD_LAUNCH_SECONDS, one.age))
+  }
+  const began = holding * (1 - previous.y)
+  const ended = (1 - holding) * previous.y
+
+  return vec4(mix(first ? NEVER : previous.x, time, began), holding, mix(first ? NEVER : previous.z, time, ended), 0)
+})
+
+// The swarm's centre: it starts on the cursor sword when a hold begins, follows the held pointer while it lasts, and
+// returns to the cursor sword after. x, y in points.
+const swarm: Buffer = buffer({ size: [1, 1], float: 32 }, p => {
+  const previous = swarm.at(p.cell)
+  const state = hold.at(vec2(0, 0))
+  const cursor = follow.at(vec2(0, 0))
+  let target = vec2(cursor.x, cursor.y)
+
+  for (const one of pointers) {
+    const held = one.down * (1 - step(0.0001, one.gone)) * step(HOLD_LAUNCH_SECONDS, one.age)
+
+    target = vec2(mix(target, one.at, held))
+  }
+  const justBegan = step(time - state.x, dt * 1.5)
+  const start = vec2(mix(vec2(previous.x, previous.y), vec2(cursor.x, cursor.y), mix(first ? 1 : 0, 1, justBegan)))
+  const eased = vec2(mix(start, target, 1 - exp(-dt * SWARM_FOLLOW_RATE)))
+
+  return vec4(eased.x, eased.y, 0, 0)
+})
+
+// The volleys: one texel per launch, x, y where the cursor sword was, z the angle its tip pointed, w when. A launch is written
+// into the next texel in turn each SHOT_INTERVAL while the hold lasts.
+const volley: Buffer = buffer({ size: [SHOT_LAUNCHES, 1], float: 32 }, p => {
+  const previous = volley.at(p.cell)
+  const state = hold.at(vec2(0, 0))
+  const cursor = follow.at(vec2(0, 0))
+  const since = time - state.x
+  const stepNow = floor(since / SHOT_INTERVAL)
+  const stepBefore = floor((since - dt) / SHOT_INTERVAL)
+  const mine = 1 - step(0.5, abs(mod(stepNow, SHOT_LAUNCHES) - p.cell.x))
+  const fires = state.y * step(0.5, stepNow - stepBefore) * mine
+
+  return vec4(
+    mix(previous.x, cursor.x, fires),
+    mix(previous.y, cursor.y, fires),
+    mix(previous.z, atan(cursor.w, cursor.z), fires),
+    mix(first ? NEVER : previous.w, time, fires),
+  )
 })
 
 const unit = (angle: number): vec2 => vec2(cos(angle), sin(angle))
@@ -388,7 +476,9 @@ const formationPass = shapes(
     const corner = vec2(mod(vertex, 2), floor(vertex / 2))
     const isRing = weightOf(instance, RING_INSTANCE)
     const isCursor = weightOf(instance, CURSOR_INSTANCE)
-    const isSword = 1 - isRing - isCursor
+    const isShot = step(SHOT_FIRST_INSTANCE - 0.5, instance)
+    const isSwarm = step(SWARM_FIRST_INSTANCE - 0.5, instance) * (1 - isShot)
+    const isSword = 1 - isRing - isCursor - isSwarm - isShot
     const swordIndex = max(instance - 1, 0)
 
     // Where this sword is: it leaves the cursor sword (staggered) and settles into its place in the formation.
@@ -400,10 +490,32 @@ const formationPass = shapes(
     const place = vec2(mix(from, centre + offsetOf(kind, swordIndex, age), travel))
     const heading = vec2(normalize(vec2(mix(flight, headingOf(kind, swordIndex, age), settled) + vec2(0.0001, 0))))
 
+    // A held-button swarm sword: it circles the swarm's centre, lunges at it in turn, and bursts out from the cursor sword when launched.
     const cursor = follow.at(vec2(0, 0))
-    const swordCentre = vec2(mix(place, vec2(cursor.x, cursor.y), isCursor))
-    const swordHeading = vec2(mix(heading, vec2(cursor.z, cursor.w), isCursor))
-    const scale = mix(lengthOf(kind, swordIndex), CURSOR_SWORD_LENGTH, isCursor) / DESIGN_LENGTH
+    const held = hold.at(vec2(0, 0))
+    const centreNow = swarm.at(vec2(0, 0))
+    const slot = max(instance - SWARM_FIRST_INSTANCE, 0)
+    const swarmAge = time - held.x - slot * SWARM_STAGGER
+    const burst = smoothstep(0, 1, clamp(swarmAge / SWARM_FLIGHT_SECONDS, 0, 1))
+    const around = unit(slot * TWO_PI / SWARM_COUNT + time * SWARM_TURN_RATE)
+    const lunge = sin(clamp(fract(time / SWARM_LUNGE_SECONDS - slot / SWARM_COUNT) / SWARM_LUNGE_SHARE, 0, 1) * 3.1415927)
+    const reach = (SWARM_RADIUS + SWARM_RADIUS_BREATH * sin(time * 1.3 + slot)) * (1 - SWARM_PLUNGE * lunge) * mix(1, burst, held.y)
+    const swarmPoint = vec2(vec2(centreNow.x, centreNow.y) + around * reach)
+    const tangent = vec2(-around.y, around.x)
+    const swarmHeading = vec2(normalize(vec2(mix(tangent, vec2(-around.x, -around.y), lunge) + vec2(0.0001, 0))))
+    const swarmAlpha = mix(1 - smoothstep(0, SWARM_FADE_SECONDS, time - held.z), smoothstep(0, 0.3, swarmAge), held.y)
+
+    // A sword shadow: thrown from where the cursor sword was, along the way its tip pointed, thinning as it flies.
+    const shotSlot = max(instance - SHOT_FIRST_INSTANCE, 0)
+    const record = volley.at(vec2(floor(shotSlot / SHOT_FAN), 0))
+    const shotAge = time - record.w
+    const shotDirection = unit(record.z + (mod(shotSlot, SHOT_FAN) - 1) * SHOT_FAN_SPREAD)
+    const shotPoint = vec2(vec2(record.x, record.y) + shotDirection * (SHOT_SPEED * max(shotAge, 0)))
+    const shotAlpha = step(0, shotAge) * smoothstep(0, SHOT_APPEAR_SECONDS, shotAge) * (1 - smoothstep(SHOT_LIFE_SECONDS * 0.5, SHOT_LIFE_SECONDS, shotAge)) * SHOT_OPACITY
+
+    const swordCentre = vec2(mix(mix(mix(place, vec2(cursor.x, cursor.y), isCursor), swarmPoint, isSwarm), shotPoint, isShot))
+    const swordHeading = vec2(mix(mix(mix(heading, vec2(cursor.z, cursor.w), isCursor), swarmHeading, isSwarm), shotDirection, isShot))
+    const scale = mix(mix(mix(lengthOf(kind, swordIndex), CURSOR_SWORD_LENGTH, isCursor), SWARM_SWORD_LENGTH, isSwarm), SHOT_SWORD_LENGTH, isShot) / DESIGN_LENGTH
 
     // The quad's corner in sword units, and where it lands in points.
     const local = vec2(mix(QUAD_BACK, QUAD_FRONT, corner.x), mix(-QUAD_HALF_HEIGHT, QUAD_HALF_HEIGHT, corner.y))
@@ -411,10 +523,10 @@ const formationPass = shapes(
     const ringLocal = vec2((corner.x * 2 - 1) * REACH, (corner.y * 2 - 1) * REACH)
     const point = vec2(mix(swordPoint, vec2(centre + ringLocal), isRing))
     const ringShown = presence(age) * smoothstep(0.5, 1, clamp(age / FLIGHT_SECONDS, 0, 1))
-    const alpha = mix(presence(launched) * smoothstep(0, APPEAR_SECONDS, launched) * opacityOf(kind, swordIndex), 1, isCursor) * (1 - isRing) + ringShown * isRing
+    const alpha = mix(mix(mix(presence(launched) * smoothstep(0, APPEAR_SECONDS, launched) * opacityOf(kind, swordIndex), 1, isCursor), swarmAlpha, isSwarm), shotAlpha, isShot) * (1 - isRing) + ringShown * isRing
     const paintAt = vec2(mix(local, ringLocal, isRing))
     const spare = isSword * step(SWORD_COUNTS.at(kind), swordIndex)
-    const gone = step(TOTAL_SECONDS, age) * (1 - isCursor)
+    const gone = step(TOTAL_SECONDS, age) * (1 - isCursor - isSwarm - isShot)
     const faint = (1 - isCursor) * (1 - step(0.002, alpha))
 
     return {
@@ -451,6 +563,9 @@ export default shader({
     follow,
     clickAt,
     clickFrom,
+    hold,
+    swarm,
+    volley,
     formation,
     formationPass,
     trail,

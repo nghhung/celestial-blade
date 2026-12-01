@@ -6,8 +6,8 @@
 //   Dai Thua (Great Ascension)    a towering avatar with winged light, three halos, twelve rays and a lotus throne
 // Each rank is drawn once as a symbol and reused; the sword and robe trim take the host's colour from `color`.
 
-type Rank = 'kim-dan' | 'nguyen-anh' | 'hoa-than' | 'dai-thua'
-type Elder = { rank: Rank; x: number; y: number; scale: number; side: 'left' | 'right' }
+export type Rank = 'kim-dan' | 'nguyen-anh' | 'hoa-than' | 'dai-thua'
+export type Elder = { id: string; rank: Rank; x: number; y: number; scale: number; side: 'left' | 'right' }
 
 const SWORD = `<path d="M-40 1 L32 -1.4 L46 0 L32 1.4 Z" fill="currentColor"/><path d="M-30 0H34" stroke="#fff" stroke-width="0.8" opacity="0.9"/>`
 const BODY = `<path d="M-6 -1 Q-9 -16 -4 -27 L4 -27 Q9 -16 6 -1 Z" fill="#0c0810" stroke="currentColor" stroke-width="0.9"/><circle cx="0" cy="-31" r="3.4" fill="#0c0810" stroke="currentColor" stroke-width="0.8"/><path d="M-3 -33 Q-10 -30 -16 -22" fill="none" stroke="currentColor" stroke-width="1" opacity="0.8"/>`
@@ -49,13 +49,13 @@ const RANK_ART: Record<Rank, string> = { 'kim-dan': KIM_DAN, 'nguyen-anh': NGUYE
 // Behind the fleets, kept clear of the ships and the rider Vs: the strongest few small and high at the outer edge,
 // the lower ranks in a row along the foot of the fleet. Left host jade, right host crimson (mirrored across the sky).
 const HOST_COLOR = { left: '#38bdf8', right: '#fb3b5c' } as const
-const SKY_WIDTH = 1600
+export const SKY_WIDTH = 1600
 
 // [rank, x, y, scale] for the left host; the right host is the mirror image.
-const LEFT_ELDERS: readonly (readonly [Rank, number, number, number])[] = [
-  ['dai-thua', 70, 190, 0.6],
+export const LEFT_ELDERS: readonly (readonly [Rank, number, number, number])[] = [
+  ['dai-thua', 150, 190, 0.6],
   ['hoa-than', 230, 105, 0.52],
-  ['hoa-than', 35, 345, 0.5],
+  ['hoa-than', 110, 345, 0.5],
   ['nguyen-anh', 400, 640, 0.8],
   ['nguyen-anh', 530, 610, 0.8],
   ['kim-dan', 80, 600, 0.8],
@@ -63,18 +63,21 @@ const LEFT_ELDERS: readonly (readonly [Rank, number, number, number])[] = [
   ['kim-dan', 295, 605, 0.8],
 ]
 
-const ELDERS: readonly Elder[] = LEFT_ELDERS.flatMap(([rank, x, y, scale]): Elder[] => [
-  { rank, side: 'left', x, y, scale },
-  { rank, side: 'right', x: SKY_WIDTH - x, y, scale },
+// Each elder has an id ("el3" is the left host's fourth, "er3" its mirror image) so /battle can name who was hit.
+export const ELDERS: readonly Elder[] = LEFT_ELDERS.flatMap(([rank, x, y, scale], index): Elder[] => [
+  { id: `el${index}`, rank, side: 'left', x, y, scale },
+  { id: `er${index}`, rank, side: 'right', x: SKY_WIDTH - x, y, scale },
 ])
 
 const elderMarkup = (elder: Elder, index: number): string => {
   const flip = elder.side === 'right' ? -elder.scale : elder.scale
 
-  return `<g transform="translate(${elder.x} ${elder.y}) scale(${flip} ${elder.scale})"><g class="bob-${index % 3}"><use href="#rank-${elder.rank}" style="color:${HOST_COLOR[elder.side]}"/></g></g>`
+  return `<g class="u-${elder.id}" transform="translate(${elder.x} ${elder.y}) scale(${flip} ${elder.scale})"><g class="bob-${index % 3}"><use href="#rank-${elder.rank}" style="color:${HOST_COLOR[elder.side]}"/></g></g>`
 }
 
-export const eldersMarkup = (): string => ELDERS.map(elderMarkup).join('')
+/** The elders of one host, or of both when no side is named. */
+export const eldersMarkup = (side?: 'left' | 'right'): string =>
+  ELDERS.map((elder, index) => (side === undefined || elder.side === side ? elderMarkup(elder, index) : '')).join('')
 
 const GRADIENTS: readonly (readonly [string, string])[] = [
   ['rank-gold', '#ffd75a'],
